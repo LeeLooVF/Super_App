@@ -24,32 +24,112 @@
 </head>
 <body class="bg-gray-100 min-h-screen p-2 md:p-4 font-sans text-gray-800">
 
-    <!-- MODALE ACCÈS SÉCURISÉ -->
-    <div id="siteEntryGateModal" class="fixed inset-0 bg-black/85 z-[100] flex items-center justify-center p-4 backdrop-blur-md overflow-y-auto">
-        <div class="relative w-full max-w-[460px] mt-44 sm:mt-48 mb-6">
-            <div class="absolute -top-[185px] sm:-top-[215px] right-2 sm:right-6 flex items-center pointer-events-none select-none z-10">
-                <div class="relative bg-black border-2 border-white rounded-2xl px-4 py-3 shadow-2xl mr-2 sm:mr-3 w-[235px] sm:w-[295px] text-center leading-snug">
-                    <p class="text-white font-black text-[10px] sm:text-[11.5px] uppercase tracking-wide">JE N'AI PAS DE FRÈRE NI DE SOEUR MAIS LE FI......</p>
-                    <p class="text-[#EE1C25] font-black text-[11px] sm:text-[12.5px] uppercase mt-0.5">JE RIGOLE.</p>
-                    <p class="text-[#EE1C25] font-black text-[11px] sm:text-[12.5px] uppercase">ÉCRIS MON PRÉNOM.</p>
-                    <div class="absolute top-1/2 -right-[11px] -translate-y-1/2 w-0 h-0 border-y-[9px] border-y-transparent border-l-[11px] border-l-white"></div>
-                    <div class="absolute top-1/2 -right-[8px] -translate-y-1/2 w-0 h-0 border-y-[7px] border-y-transparent border-l-[9px] border-l-black"></div>
-                </div>
-                <img id="matthieuGateImg" src="Matthieu.png" alt="Matthieu" class="w-36 sm:w-48 h-auto object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.85)]">
+    <!-- PAGE D'ACCUEIL & CONNEXION (ÉCRAN PARTAGÉ 50/50) -->
+    <div id="siteEntryGateModal" class="fixed inset-0 z-[100] bg-[#F8FAFC] flex flex-col lg:flex-row overflow-y-auto">
+        <!-- PANNEAU GAUCHE : PRÉSENTATION -->
+        <div class="w-full lg:w-1/2 bg-gradient-to-br from-[#111827] via-[#1F2937] to-[#111827] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden lg:min-h-screen">
+            <div class="absolute top-0 left-0 w-full h-1 bg-[#DC2626]"></div>
+            <div class="absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-[#DC2626]/10 blur-3xl pointer-events-none"></div>
+
+            <!-- En-tête -->
+            <div class="flex items-center gap-3 relative z-10">
+                <img src="favicon.ico" alt="" onerror="this.style.display='none'" class="w-6 h-6 rounded shadow-sm">
+                <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-gray-300">SIGNALÉTIQUE &amp; AFFICHAGE MAGASIN</span>
             </div>
-            <div id="siteEntryGateCard" class="relative bg-white rounded-2xl shadow-2xl border-t-4 border-red-600 px-6 sm:px-8 pt-10 pb-7 text-center space-y-5 z-20">
-                <div class="flex items-center justify-center gap-2.5">
-                    <span class="text-2xl">🔒</span>
-                    <h3 class="text-xl sm:text-2xl font-black text-gray-900 uppercase tracking-wide">ACCÈS RESTREINT</h3>
+
+            <!-- Titre & Sous-titre -->
+            <div class="my-12 lg:my-0 max-w-lg space-y-5 relative z-10">
+                <div class="w-12 h-1 bg-[#DC2626] rounded-full"></div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight text-white">
+                    Créez et imprimez vos affiches promo en quelques secondes.
+                </h2>
+                <p class="text-sm sm:text-[15px] text-gray-300 leading-relaxed font-normal">
+                    Import PDF et photo par IA, calcul automatique au kilo ou au litre, mécaniques promotionnelles et bibliothèque partagée.
+                </p>
+            </div>
+
+            <!-- Pied de panneau (3 colonnes) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-white/10 text-xs relative z-10">
+                <div>
+                    <p class="text-gray-400 font-medium mb-1">Formats</p>
+                    <p class="font-bold text-white">Stock Rayon · A4 Portrait</p>
                 </div>
-                <p class="text-xs sm:text-sm text-gray-600 font-medium leading-relaxed px-2">Veuillez entrer le mot de passe administrateur pour accéder au générateur d'étiquettes.</p>
-                <div class="space-y-2">
-                    <input type="password" id="inputSiteEntryPasscode" placeholder="••••••••" autocomplete="off" class="w-full py-3 px-4 border-2 border-gray-300 focus:border-red-600 focus:outline-none rounded-xl text-center text-lg font-extrabold tracking-widest text-gray-800 transition">
-                    <p id="siteEntryPasscodeError" class="hidden text-xs font-extrabold text-red-600">❌ Mot de passe incorrect ! Essaie encore.</p>
+                <div>
+                    <p class="text-gray-400 font-medium mb-1">Import</p>
+                    <p class="font-bold text-white">PDF · Photo IA (50 max)</p>
                 </div>
-                <button type="button" id="btnSubmitSiteEntryPasscode" class="w-full bg-[#DC2626] hover:bg-red-700 text-white font-black py-3.5 px-6 rounded-xl shadow-md transition text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2">
-                    <span>🔓</span><span>VALIDER</span>
-                </button>
+                <div>
+                    <p class="text-gray-400 font-medium mb-1">Cloud</p>
+                    <p class="font-bold text-white">Bibliothèque R2 · Polices &amp; Fonds</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANNEAU DROIT : CONNEXION / CRÉATION DE COMPTE -->
+        <div class="w-full lg:w-1/2 bg-[#F8FAFC] flex items-center justify-center p-6 sm:p-12 lg:min-h-screen">
+            <div id="siteEntryGateCard" class="w-full max-w-[400px] space-y-6">
+                <div class="space-y-1.5">
+                    <h3 id="authPanelTitle" class="text-2xl font-extrabold text-gray-900 tracking-tight">Connexion</h3>
+                    <p id="authPanelSubtitle" class="text-xs sm:text-sm text-gray-500 font-medium">Accédez à votre espace de préparation d'étiquettes.</p>
+                </div>
+
+                <!-- Encadré d'avertissement -->
+                <div class="bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-4 space-y-1.5">
+                    <p class="text-xs font-extrabold text-[#B91C1C]">Information</p>
+                    <p class="text-xs text-[#B91C1C]/90 leading-relaxed">
+                        Outil développé en externe, pas hébergé par la coopérative U.
+                    </p>
+                </div>
+
+                <!-- VUE 1 : CONNEXION -->
+                <form id="loginFormView" class="space-y-3.5">
+                    <div class="space-y-1">
+                        <label for="inputLoginName" class="block text-xs font-bold text-gray-700">Nom et prénom</label>
+                        <input type="text" id="inputLoginName" required placeholder="Ex : Jordan Fontana" autocomplete="name" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="inputLoginStoreCode" class="block text-xs font-bold text-gray-700">Code magasin (5 chiffres)</label>
+                        <input type="text" id="inputLoginStoreCode" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="12345" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="inputSiteEntryPasscode" class="block text-xs font-bold text-gray-700">Mot de passe</label>
+                        <input type="password" id="inputSiteEntryPasscode" required placeholder="••••••••" autocomplete="current-password" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                    </div>
+                    <p id="siteEntryPasscodeError" class="hidden text-xs font-bold text-[#DC2626]"></p>
+                    <button type="submit" id="btnSubmitSiteEntryPasscode" class="w-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold py-2.5 px-5 rounded-lg shadow-sm hover:shadow transition text-sm">
+                        Se connecter
+                    </button>
+                    <div class="text-center pt-1">
+                        <button type="button" id="btnSwitchToRegister" class="text-xs font-semibold text-gray-600 hover:text-[#DC2626] transition">
+                            Pas encore de compte ? Créer un compte
+                        </button>
+                    </div>
+                </form>
+
+                <!-- VUE 2 : CRÉER UN COMPTE -->
+                <form id="registerFormView" class="hidden space-y-3.5">
+                    <div class="space-y-1">
+                        <label for="inputRegName" class="block text-xs font-bold text-gray-700">Nom et prénom</label>
+                        <input type="text" id="inputRegName" required placeholder="Ex : Jordan Fontana" autocomplete="name" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="inputRegStoreCode" class="block text-xs font-bold text-gray-700">Code magasin (5 chiffres)</label>
+                        <input type="text" id="inputRegStoreCode" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="12345" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="inputRegPassword" class="block text-xs font-bold text-gray-700">Mot de passe</label>
+                        <input type="password" id="inputRegPassword" required minlength="4" placeholder="••••••••" autocomplete="new-password" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                    </div>
+                    <p id="registerError" class="hidden text-xs font-bold text-[#DC2626]"></p>
+                    <button type="submit" id="btnSubmitRegister" class="w-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold py-2.5 px-5 rounded-lg shadow-sm hover:shadow transition text-sm">
+                        Créer le compte
+                    </button>
+                    <div class="text-center pt-1">
+                        <button type="button" id="btnSwitchToLogin" class="text-xs font-semibold text-gray-600 hover:text-[#DC2626] transition">
+                            J'ai déjà un compte
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -78,6 +158,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="btnOpenFontModal" class="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-800 font-extrabold py-1 px-3 rounded-lg border-2 border-gray-300 transition shrink-0">🔤 Polices .OTF / R2</button>
+                    <button type="button" id="btnLogoutAccount" title="Se déconnecter" class="hidden text-[11px] bg-gray-100 hover:bg-red-50 text-gray-700 hover:text-red-700 font-bold py-1 px-2.5 rounded-lg border border-gray-300 hover:border-red-300 transition shrink-0">🚪 <span id="currentUserBadge">Compte</span></button>
                     <span id="ocrStatus" class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 hidden"></span>
                     <div class="relative flex items-center gap-2">
                         <button type="button" id="btnToggleServiceStatus" class="text-[11px] font-extrabold px-3 py-1 rounded-lg border-2 border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-2 shadow-sm shrink-0">
@@ -598,37 +679,126 @@
             };
         }
 
-        // ACCÈS SÉCURISÉ
-        const matthieuGateImg = $('matthieuGateImg');
-        if (matthieuGateImg) {
-            matthieuGateImg.onerror = function() {
-                if (!this.dataset.triedR2) { this.dataset.triedR2 = '1'; this.src = `${R2_PUBLIC_BASE_URL}/Matthieu.png`; }
-            };
+        // ACCÈS SÉCURISÉ & COMPTES UTILISATEURS R2
+        function setAuthView(mode) {
+            const isReg = mode === 'register';
+            $('loginFormView').classList.toggle('hidden', isReg);
+            $('registerFormView').classList.toggle('hidden', !isReg);
+            $('authPanelTitle').textContent = isReg ? 'Créer un compte' : 'Connexion';
+            $('authPanelSubtitle').textContent = isReg
+                ? 'Votre compte sera rattaché à votre magasin.'
+                : "Accédez à votre espace de préparation d'étiquettes.";
+            $('siteEntryPasscodeError').classList.add('hidden');
+            $('registerError').classList.add('hidden');
+            setTimeout(() => $(isReg ? 'inputRegName' : 'inputLoginName')?.focus(), 60);
+        }
+
+        function updateCurrentUserUI() {
+            const btn = $('btnLogoutAccount'), badge = $('currentUserBadge');
+            if (!btn || !badge) return;
+            try {
+                const u = JSON.parse(sessionStorage.getItem('superu_current_user') || 'null');
+                if (u && u.fullName) {
+                    badge.textContent = u.storeCode ? `${u.fullName} (${u.storeCode})` : u.fullName;
+                    btn.classList.remove('hidden');
+                    return;
+                }
+            } catch (e) {}
+            btn.classList.add('hidden');
+        }
+
+        function unlockWithUser(user) {
+            sessionStorage.setItem('superu_site_unlocked', '1');
+            sessionStorage.setItem('superu_current_user', JSON.stringify(user || { fullName: 'Administrateur' }));
+            updateCurrentUserUI();
+            $('siteEntryGateModal').classList.add('hidden');
+        }
+
+        function triggerAuthError(errId, msg) {
+            const err = $(errId), card = $('siteEntryGateCard');
+            err.textContent = msg;
+            err.classList.remove('hidden');
+            card.classList.remove('shake-anim');
+            void card.offsetWidth;
+            card.classList.add('shake-anim');
         }
 
         function checkSiteEntryGate() {
+            updateCurrentUserUI();
             if (sessionStorage.getItem('superu_site_unlocked') === '1') {
                 $('siteEntryGateModal').classList.add('hidden');
             } else {
+                setAuthView('login');
                 $('siteEntryGateModal').classList.remove('hidden');
-                setTimeout(() => $('inputSiteEntryPasscode')?.focus(), 80);
             }
         }
 
-        function submitSiteEntryPasscode() {
-            const val = ($('inputSiteEntryPasscode').value || '').trim();
-            if (val.toLowerCase() === REQUIRED_DELETE_CODE.toLowerCase()) {
-                sessionStorage.setItem('superu_site_unlocked', '1');
-                $('siteEntryGateModal').classList.add('hidden');
-            } else {
-                const err = $('siteEntryPasscodeError'), card = $('siteEntryGateCard');
-                err.classList.remove('hidden'); card.classList.remove('shake-anim');
-                void card.offsetWidth; card.classList.add('shake-anim');
-                $('inputSiteEntryPasscode').select();
+        $('btnSwitchToRegister').onclick = () => setAuthView('register');
+        $('btnSwitchToLogin').onclick = () => setAuthView('login');
+        $('inputLoginName').oninput = $('inputLoginStoreCode').oninput = $('inputSiteEntryPasscode').oninput = () => $('siteEntryPasscodeError').classList.add('hidden');
+        $('inputRegName').oninput = $('inputRegStoreCode').oninput = $('inputRegPassword').oninput = () => $('registerError').classList.add('hidden');
+
+        $('btnLogoutAccount').onclick = () => {
+            sessionStorage.removeItem('superu_site_unlocked');
+            sessionStorage.removeItem('superu_current_user');
+            $('inputSiteEntryPasscode').value = '';
+            updateCurrentUserUI();
+            setAuthView('login');
+            $('siteEntryGateModal').classList.remove('hidden');
+        };
+
+        $('loginFormView').onsubmit = async e => {
+            e.preventDefault();
+            const fullName = ($('inputLoginName').value || '').trim();
+            const storeCode = ($('inputLoginStoreCode').value || '').trim();
+            const password = $('inputSiteEntryPasscode').value || '';
+            const btn = $('btnSubmitSiteEntryPasscode');
+            btn.disabled = true; btn.textContent = 'Connexion...';
+            try {
+                const res = await fetch(R2_API_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'login_user', fullName, storeCode, password })
+                });
+                const json = await res.json();
+                if (json?.ok && json.user) {
+                    unlockWithUser(json.user);
+                } else {
+                    triggerAuthError('siteEntryPasscodeError', json?.error || 'Identifiants ou mot de passe incorrects.');
+                    $('inputSiteEntryPasscode').select();
+                }
+            } catch (err) {
+                triggerAuthError('siteEntryPasscodeError', 'Impossible de contacter le serveur. Vérifiez votre connexion.');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Se connecter';
             }
-        }
-        $('btnSubmitSiteEntryPasscode').onclick = submitSiteEntryPasscode;
-        $('inputSiteEntryPasscode').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitSiteEntryPasscode(); } };
+        };
+
+        $('registerFormView').onsubmit = async e => {
+            e.preventDefault();
+            const fullName = ($('inputRegName').value || '').trim();
+            const storeCode = ($('inputRegStoreCode').value || '').trim();
+            const password = $('inputRegPassword').value || '';
+            const btn = $('btnSubmitRegister');
+            btn.disabled = true; btn.textContent = 'Création du compte...';
+            try {
+                const res = await fetch(R2_API_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'register_user', fullName, storeCode, password })
+                });
+                const json = await res.json();
+                if (json?.ok && json.user) {
+                    unlockWithUser(json.user);
+                } else {
+                    triggerAuthError('registerError', json?.error || 'Impossible de créer le compte.');
+                }
+            } catch (err) {
+                triggerAuthError('registerError', 'Impossible de contacter le serveur. Vérifiez votre connexion.');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Créer le compte';
+            }
+        };
 
         function askDeletePasscode(desc = 'effectuer cette action') {
             const code = prompt(`🔒 Mot de passe requis pour ${desc} :`);
