@@ -1307,7 +1307,7 @@
             let finalDataUrl = dataUrl, finalPreviewUrl = previewDataUrl || dataUrl, finalFileName = fileName;
             if (folder === 'ready_banners' && fileType === 'BANNER') {
                 // Préserve le fichier original intact (dimensions 6m & DPI) + miniature légère
-                finalPreviewUrl = previewDataUrl && previewDataUrl !== dataUrl ? previewDataUrl : await createThumbnailWebP(dataUrl, 1100, 0.82);
+                finalPreviewUrl = previewDataUrl && previewDataUrl !== dataUrl ? previewDataUrl : await createThumbnailWebP(dataUrl, 1800, 0.85);
             } else if (fileType === 'IMAGE') {
                 finalDataUrl = await convertDataUrlToWebP(dataUrl, 0.88);
                 finalPreviewUrl = finalDataUrl; finalFileName = ensureWebpFileName(fileName);
@@ -1684,7 +1684,7 @@
 
             const grid = $('readyDocsGrid'); grid.innerHTML = '';
             grid.className = isBannersTab
-                ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'
+                ? 'grid grid-cols-1 gap-4'
                 : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4';
             $('readyDocsEmptyState').classList.toggle('hidden', dirs.length > 0 || docs.length > 0);
 
@@ -1710,11 +1710,25 @@
                 const bColor = isBanner ? 'bg-rose-600 text-white' : (doc.fileType === 'PDF' ? 'bg-red-600 text-white' : (doc.fileType === 'SVG' ? 'bg-amber-500 text-white' : 'bg-indigo-600 text-white'));
                 const badgeLabel = isBanner ? 'BANNIÈRE 6M' : doc.fileType;
                 const card = document.createElement('div');
-                card.className = `relative bg-white border-2 border-gray-200 ${isBanner ? 'hover:border-rose-600' : 'hover:border-indigo-600'} rounded-xl p-2.5 flex flex-col justify-between gap-2 shadow-sm cursor-pointer`;
-                card.innerHTML = `
+                card.className = `relative bg-white border-2 border-gray-200 ${isBanner ? 'hover:border-rose-600 p-3.5' : 'hover:border-indigo-600 p-2.5'} rounded-xl flex flex-col justify-between gap-2.5 shadow-sm cursor-pointer`;
+                card.innerHTML = isBanner
+                    ? `
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${bColor} shrink-0">${badgeLabel}</span>
+                            <p class="text-xs sm:text-sm font-extrabold text-gray-800 truncate">${doc.name}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" class="btn-dw bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-lg shadow-sm transition">⬇️ Télécharger pour Traceuse (6m)</button>
+                            <button type="button" class="btn-mv text-xs px-1.5 py-1 hover:text-blue-600">✏️</button>
+                            <button type="button" class="btn-dl text-xs px-1.5 py-1 hover:text-red-600">✕</button>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100 p-2"><img src="${doc.previewDataUrl}" class="w-full h-auto max-h-56 object-contain"></div>`
+                    : `
                     <div class="flex justify-between items-center"><span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${bColor}">${badgeLabel}</span><div class="flex gap-1"><button type="button" class="btn-mv text-xs px-1 hover:text-blue-600">✏️</button><button type="button" class="btn-dl text-xs px-1 hover:text-red-600">✕</button></div></div>
-                    <div class="w-full ${isBanner ? 'h-28' : 'h-40'} bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100 p-1"><img src="${doc.previewDataUrl}" class="max-w-full max-h-full object-contain"></div>
-                    <div class="space-y-1.5"><p class="text-xs font-extrabold text-gray-800 truncate text-center">${doc.name}</p><div class="flex gap-1.5">${isBanner ? `<button type="button" class="btn-dw flex-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold py-1.5 rounded-lg shadow-sm">⬇️ Télécharger pour Traceuse (6m)</button>` : `<button type="button" class="btn-pr flex-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 text-[11px] font-bold py-1 rounded">🖨️ Imprimer</button><button type="button" class="btn-dw flex-1 bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 text-[11px] font-bold py-1 rounded">⬇️ Téléch.</button>`}</div></div>`;
+                    <div class="w-full h-40 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100 p-1"><img src="${doc.previewDataUrl}" class="max-w-full max-h-full object-contain"></div>
+                    <div class="space-y-1.5"><p class="text-xs font-extrabold text-gray-800 truncate text-center">${doc.name}</p><div class="flex gap-1.5"><button type="button" class="btn-pr flex-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 text-[11px] font-bold py-1 rounded">🖨️ Imprimer</button><button type="button" class="btn-dw flex-1 bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 text-[11px] font-bold py-1 rounded">⬇️ Téléch.</button></div></div>`;
                 card.onclick = e => {
                     if (e.target.closest('.btn-mv')) { e.stopPropagation(); pendingMoveRenameDoc = doc; $('inputMoveRenameLabel').value = doc.name || ''; const t = doc.folder === 'ready_generated' ? 'ready_generated' : (doc.folder === 'ready_banners' ? 'ready_banners' : 'ready_deposited'); $('selectMoveTargetTab').value = t; populateMoveTargetSubFolders(t, normalizeFolderPath(doc.subFolder)); $('inputMoveCustomSubFolder').value = ''; $('inputMovePasscode').value = ''; return $('moveRenameFileModal').classList.remove('hidden'); }
                     if (e.target.closest('.btn-dl')) { e.stopPropagation(); return deleteSharedOrLocalItemWithPassword(doc, READY_DOCS_STORE, doc.name); }
