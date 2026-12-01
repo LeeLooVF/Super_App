@@ -2,6 +2,7 @@
 const PUBLIC_R2_URL = "https://pub-06317316428d44fe94ff17808d4763df.r2.dev";
 const DELETE_PASSCODE = "Matthieu";
 const DELETED_STATIC_KEY = "__system__/deleted_static_files.json";
+const USERS_KEY = "__system__/users.json";
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -51,6 +52,25 @@ export async function onRequest(context) {
     }
   }
 
+  async function getUsersList() {
+    try {
+      const obj = await bucket.get(USERS_KEY);
+      if (!obj) return [];
+      const parsed = JSON.parse(await obj.text());
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function hashPassword(password, salt) {
+    const data = new TextEncoder().encode(`${salt}:${password}`);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
   try {
     // 1. LISTER TOUS LES FICHIERS, DOSSIERS ET LA LISTE NOIRE GITHUB SUR R2 (GET /api)
     if (request.method === "GET") {
@@ -92,6 +112,100 @@ export async function onRequest(context) {
     // 2. ACTIONS POST (EXTRACTION IA GEMINI, DOSSIERS, UPLOAD R2, MODIFICATIONS PROTÉGÉES PAR CODE)
     if (request.method === "POST") {
       const body = await request.json();
+
+      // AUTHENTIFICATION : CRÉATION DE COMPTE
+      if (body.action === "register_user") {
+        const fullName = (body.fullName || "").trim();
+        const storeCode = (body.storeCode || "").trim();
+        const email = (body.email || "").trim().toLowerCase();
+        const password = body.password || "";
+
+        if (!fullName || !email || !password) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Veuillez remplir tous les champs." }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        if (!/^\d{5}$/.test(storeCode)) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Le code magasin doit contenir exactement 5 chiffres." }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        if (password.length < 4) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Le mot de passe doit contenir au moins 4 caractères." }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        const users = await getUsersList();
+        if (users.some(u => (u.email || "").toLowerCase() === email)) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Un compte existe déjà avec cette adresse e-mail." }),
+            { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        const salt = crypto.randomUUID();
+        const passwordHash = await hashPassword(password, salt);
+        const newUser = {
+          id: crypto.randomUUID(),
+          fullName,
+          storeCode,
+          email,
+          salt,
+          passwordHash,
+          createdAt: Date.now()
+        };
+        users.push(newUser);
+        await bucket.put(USERS_KEY, JSON.stringify(users), {
+          httpMetadata: { contentType: "application/json" }
+        });
+
+        return new Response(
+          JSON.stringify({ ok: true, user: { fullName, storeCode, email } }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // AUTHENTIFICATION : CONNEXION
+      if (body.action === "login_user") {
+        const email = (body.email || "").trim().toLowerCase();
+        const password = body.password || "";
+
+        if (!email || !password) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Veuillez saisir votre e-mail et votre mot de passe." }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        const users = await getUsersList();
+        const found = users.find(u => (u.email || "").toLowerCase() === email);
+        if (!found) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Adresse e-mail ou mot de passe incorrect." }),
+            { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        const hash = await hashPassword(password, found.salt);
+        if (hash !== found.passwordHash) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Adresse e-mail ou mot de passe incorrect." }),
+            { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            user: { fullName: found.fullName, storeCode: found.storeCode, email: found.email }
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
 
       // EXTRACTION VIA GEMINI VISION
       if (body.action === "extract_labels_gemini") {
