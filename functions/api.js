@@ -113,14 +113,13 @@ export async function onRequest(context) {
     if (request.method === "POST") {
       const body = await request.json();
 
-      // AUTHENTIFICATION : CRÉATION DE COMPTE
+      // AUTHENTIFICATION : CRÉATION DE COMPTE (SANS E-MAIL)
       if (body.action === "register_user") {
         const fullName = (body.fullName || "").trim();
         const storeCode = (body.storeCode || "").trim();
-        const email = (body.email || "").trim().toLowerCase();
         const password = body.password || "";
 
-        if (!fullName || !email || !password) {
+        if (!fullName || !password) {
           return new Response(
             JSON.stringify({ ok: false, error: "Veuillez remplir tous les champs." }),
             { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -140,9 +139,9 @@ export async function onRequest(context) {
         }
 
         const users = await getUsersList();
-        if (users.some(u => (u.email || "").toLowerCase() === email)) {
+        if (users.some(u => (u.fullName || "").trim().toLowerCase() === fullName.toLowerCase() && (u.storeCode || "") === storeCode)) {
           return new Response(
-            JSON.stringify({ ok: false, error: "Un compte existe déjà avec cette adresse e-mail." }),
+            JSON.stringify({ ok: false, error: "Un compte existe déjà avec ce nom et ce code magasin." }),
             { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
@@ -153,7 +152,6 @@ export async function onRequest(context) {
           id: crypto.randomUUID(),
           fullName,
           storeCode,
-          email,
           salt,
           passwordHash,
           createdAt: Date.now()
@@ -164,28 +162,29 @@ export async function onRequest(context) {
         });
 
         return new Response(
-          JSON.stringify({ ok: true, user: { fullName, storeCode, email } }),
+          JSON.stringify({ ok: true, user: { fullName, storeCode } }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
-      // AUTHENTIFICATION : CONNEXION
+      // AUTHENTIFICATION : CONNEXION (NOM ET PRÉNOM + CODE MAGASIN + MOT DE PASSE)
       if (body.action === "login_user") {
-        const email = (body.email || "").trim().toLowerCase();
+        const fullName = (body.fullName || "").trim().toLowerCase();
+        const storeCode = (body.storeCode || "").trim();
         const password = body.password || "";
 
-        if (!email || !password) {
+        if (!fullName || !storeCode || !password) {
           return new Response(
-            JSON.stringify({ ok: false, error: "Veuillez saisir votre e-mail et votre mot de passe." }),
+            JSON.stringify({ ok: false, error: "Veuillez saisir votre nom, votre code magasin et votre mot de passe." }),
             { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
 
         const users = await getUsersList();
-        const found = users.find(u => (u.email || "").toLowerCase() === email);
+        const found = users.find(u => (u.fullName || "").trim().toLowerCase() === fullName && (u.storeCode || "") === storeCode);
         if (!found) {
           return new Response(
-            JSON.stringify({ ok: false, error: "Adresse e-mail ou mot de passe incorrect." }),
+            JSON.stringify({ ok: false, error: "Identifiants ou mot de passe incorrects." }),
             { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
@@ -193,7 +192,7 @@ export async function onRequest(context) {
         const hash = await hashPassword(password, found.salt);
         if (hash !== found.passwordHash) {
           return new Response(
-            JSON.stringify({ ok: false, error: "Adresse e-mail ou mot de passe incorrect." }),
+            JSON.stringify({ ok: false, error: "Identifiants ou mot de passe incorrects." }),
             { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
@@ -201,7 +200,7 @@ export async function onRequest(context) {
         return new Response(
           JSON.stringify({
             ok: true,
-            user: { fullName: found.fullName, storeCode: found.storeCode, email: found.email }
+            user: { fullName: found.fullName, storeCode: found.storeCode }
           }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
