@@ -206,6 +206,60 @@ export async function onRequest(context) {
         );
       }
 
+      // ADMIN : LISTER LES UTILISATEURS INSCRITS (PROTÉGÉ PAR CODE)
+      if (body.action === "list_users") {
+        if ((body.code || "").trim().toLowerCase() !== DELETE_PASSCODE.toLowerCase()) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Mot de passe administrateur incorrect." }),
+            { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        const users = await getUsersList();
+        const safeUsers = users
+          .map(u => ({
+            id: u.id,
+            fullName: u.fullName || "Inconnu",
+            storeCode: u.storeCode || "",
+            createdAt: u.createdAt || 0
+          }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        return new Response(JSON.stringify({ ok: true, users: safeUsers }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
+      // ADMIN : SUPPRIMER UN UTILISATEUR (PROTÉGÉ PAR CODE)
+      if (body.action === "delete_user") {
+        if ((body.code || "").trim().toLowerCase() !== DELETE_PASSCODE.toLowerCase()) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Mot de passe administrateur incorrect." }),
+            { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        const userId = (body.userId || "").trim();
+        if (!userId) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Identifiant utilisateur manquant." }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        const users = await getUsersList();
+        const filtered = users.filter(u => u.id !== userId);
+        if (filtered.length === users.length) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Utilisateur introuvable." }),
+            { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        await bucket.put(USERS_KEY, JSON.stringify(filtered), {
+          httpMetadata: { contentType: "application/json" }
+        });
+        return new Response(JSON.stringify({ ok: true, remainingCount: filtered.length }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
       // EXTRACTION VIA GEMINI VISION
       if (body.action === "extract_labels_gemini") {
         const apiKey = (body.apiKey || env.GEMINI_API_KEY || "").trim();
