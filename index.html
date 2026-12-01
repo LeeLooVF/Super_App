@@ -199,10 +199,6 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" id="btnToggleCrossedPrice" class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300">Prix barré : OFF</button>
                     <button type="button" id="btnTogglePriceCalc" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400">Calcul prix : Désactivé</button>
-                    <div class="inline-flex rounded bg-gray-100 p-0.5 border border-gray-300 gap-0.5">
-                        <button type="button" id="btnPromoBasePVC" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-gray-800 text-white transition" title="Applique la promo sur le prix barré (PVC)">PVC</button>
-                        <button type="button" id="btnPromoBasePVCPromo" class="text-[10px] font-extrabold px-2 py-0.5 rounded text-gray-600 hover:bg-gray-200 transition" title="Applique la promo sur le prix rouge (PVC PROMO)">PVC PROMO</button>
-                    </div>
                 </div>
                 <div class="flex gap-1.5">
                     <select id="selectMechanicPreset" disabled class="w-2/3 p-1.5 border rounded-lg text-[11px] font-bold text-gray-800 bg-gray-100 opacity-50 cursor-pointer">
@@ -521,7 +517,7 @@
         let rawLeftImage4 = null, trimmedLeftImage4 = null, labelImage4 = 'Les Prix Bas';
         let rawTopImageA4 = null, trimmedTopImageA4 = null, labelImageA4 = 'Les Prix Bas (A4)';
         let activeBgStockImg = null, activeBgStockLabel = 'Aucun', activeBgStockIsR2 = false;
-        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, promoCalcBase = 'pvc', showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false;
+        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false;
 
         function parseContenanceQtyForUnit(contText, unitType) {
             const txt = (contText || '').trim().toLowerCase().replace(',', '.');
@@ -859,7 +855,7 @@
                 showAlcohol18: src.showAlcohol18 !== null ? src.showAlcohol18 : showAlcoholGlobal,
                 detectedPromo: { active: hasPromo, isGlobalSync: false, presetKey: pk, discount: discVal, text: discTxt, unitLabel: $('inputUnitLabel').value, isCarteU: Boolean(p.isCarteU || src.detectedPromo?.isCarteU || /CARTE\s*U/i.test(discTxt)) },
                 snapshotState: {
-                    unitLabel: $('inputUnitLabel').value, showContenance: $('chkShowContenance').checked, showDate, dateRaw: $('inputDates').value.trim(), dateColor, applyMechanicPriceCalc, promoCalcBase,
+                    unitLabel: $('inputUnitLabel').value, showContenance: $('chkShowContenance').checked, showDate, dateRaw: $('inputDates').value.trim(), dateColor, applyMechanicPriceCalc,
                     autoTrim: $('chkAutoTrim').checked, leftImg4: rawLeftImage4, trimmedLeftImg4: trimmedLeftImage4, labelImage4, topImgA4: rawTopImageA4, trimmedTopImgA4: trimmedTopImageA4, labelImageA4, bgStockImg: activeBgStockImg, bgStockLabel: activeBgStockLabel
                 }
             };
@@ -1426,23 +1422,6 @@
             if (isPdfDepositWorkspaceMode) postersList.forEach(it => it.showCrossedPrice = showCrossedPriceGlobal);
             RefreshActiveView();
         };
-
-        function setPromoCalcBase(mode) {
-            promoCalcBase = mode === 'pvc_promo' ? 'pvc_promo' : 'pvc';
-            const bPvc = $('btnPromoBasePVC'), bPromo = $('btnPromoBasePVCPromo');
-            if (bPvc && bPromo) {
-                if (promoCalcBase === 'pvc') {
-                    bPvc.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-gray-800 text-white transition';
-                    bPromo.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded text-gray-600 hover:bg-gray-200 transition';
-                } else {
-                    bPvc.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded text-gray-600 hover:bg-gray-200 transition';
-                    bPromo.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-600 text-white transition';
-                }
-            }
-            RefreshActiveView();
-        }
-        $('btnPromoBasePVC').onclick = () => setPromoCalcBase('pvc');
-        $('btnPromoBasePVCPromo').onclick = () => setPromoCalcBase('pvc_promo');
 
         $('btnTogglePriceCalc').onclick = function() {
             applyMechanicPriceCalc = !applyMechanicPriceCalc;
@@ -2103,18 +2082,16 @@
             } catch (e) { ctx.fillStyle = '#000000'; ctx.font = `700 18px ${FONT_SANS}`; ctx.textAlign = 'left'; ctx.fillText(clean, x, y); }
         }
 
-        function computePromoPricing(item, pKey, discInput, isMech, calcOverride = null, baseOverride = null) {
+        function computePromoPricing(item, pKey, discInput, isMech, calcOverride = null) {
             const prefix = getUnitPrefix(item.unitType), baseUnit = item.baseUnitPrice > 0 ? item.baseUnitPrice : item.oldPrice;
             const manualCross = (item.crossedPrice && Number(item.crossedPrice) > 0) ? Number(item.crossedPrice) : null;
             const allowCross = isPosterCrossedPriceVisible(item);
             const doCalc = calcOverride !== null ? calcOverride : applyMechanicPriceCalc;
-            const calcBase = baseOverride || promoCalcBase;
-            const usePvcBase = calcBase === 'pvc' && Boolean(manualCross);
             const preset = MECHANIC_PRESETS[pKey] || { mode: 'pct_single' };
             const pctM = discInput.match(/(\d+(?:[.,]\d+)?)\s*%/), eurM = discInput.match(/(\d+(?:[.,]\d+)?)\s*€/);
 
-            const refStart = usePvcBase ? manualCross : item.oldPrice;
-            const refU = (usePvcBase && item.oldPrice > 0) ? baseUnit * (manualCross / item.oldPrice) : baseUnit;
+            const refStart = item.oldPrice;
+            const refU = baseUnit;
 
             if (isMech && preset.mode === 'nth_2') {
                 const p = pctM ? parseFloat(pctM[1].replace(',', '.')) : (preset.nthPct || 50);
@@ -2126,15 +2103,15 @@
                 return { isDualMultiProduct: false, hasCrossedPrice: allowCross && Boolean(manualCross), crossedPrice: manualCross || (item.crossedPrice || item.oldPrice), mainPrice: item.oldPrice, unitPriceText: `${prefix} : ${baseUnit.toFixed(2).replace('.', ',')} €` };
             }
 
-            if (preset.mode === 'bogo_1_1') return { isDualMultiProduct: false, hasCrossedPrice: allowCross, crossedPrice: refStart * 2, mainPrice: refStart, unitPriceText: `${prefix} par 2 : ${(refU / 2).toFixed(2).replace('.', ',')} €` };
-            if (preset.mode === 'bogo_2_1') return { isDualMultiProduct: false, hasCrossedPrice: allowCross, crossedPrice: refStart * 3, mainPrice: refStart * 2, unitPriceText: `${prefix} par 3 : ${((refU * 2) / 3).toFixed(2).replace('.', ',')} €` };
-            if (preset.mode === 'bogo_3_1') return { isDualMultiProduct: false, hasCrossedPrice: allowCross, crossedPrice: refStart * 4, mainPrice: refStart * 3, unitPriceText: `${prefix} par 4 : ${((refU * 3) / 4).toFixed(2).replace('.', ',')} €` };
+            if (preset.mode === 'bogo_1_1') return { isDualMultiProduct: false, hasCrossedPrice: allowCross, crossedPrice: manualCross || refStart * 2, mainPrice: refStart, unitPriceText: `${prefix} par 2 : ${(refU / 2).toFixed(2).replace('.', ',')} €` };
+            if (preset.mode === 'bogo_2_1') return { isDualMultiProduct: false, hasCrossedPrice: allowCross, crossedPrice: manualCross || refStart * 3, mainPrice: refStart * 2, unitPriceText: `${prefix} par 3 : ${((refU * 2) / 3).toFixed(2).replace('.', ',')} €` };
+            if (preset.mode === 'bogo_3_1') return { isDualMultiProduct: false, hasCrossedPrice: allowCross, crossedPrice: manualCross || refStart * 4, mainPrice: refStart * 3, unitPriceText: `${prefix} par 4 : ${((refU * 3) / 4).toFixed(2).replace('.', ',')} €` };
             if (preset.mode === 'euro_single' || (!pctM && eurM)) {
                 const off = eurM ? parseFloat(eurM[1].replace(',', '.')) : 0, np = Math.max(0, refStart - off);
-                return { isDualMultiProduct: false, hasCrossedPrice: allowCross && (off > 0 || Boolean(manualCross)), crossedPrice: refStart, mainPrice: np, unitPriceText: `${prefix} : ${(refU * (refStart > 0 ? np / refStart : 1)).toFixed(2).replace('.', ',')} €` };
+                return { isDualMultiProduct: false, hasCrossedPrice: allowCross && (off > 0 || Boolean(manualCross)), crossedPrice: manualCross || refStart, mainPrice: np, unitPriceText: `${prefix} : ${(refU * (refStart > 0 ? np / refStart : 1)).toFixed(2).replace('.', ',')} €` };
             }
             const pct = pctM ? parseFloat(pctM[1].replace(',', '.')) : 0;
-            return { isDualMultiProduct: false, hasCrossedPrice: allowCross && (pct > 0 || Boolean(manualCross)), crossedPrice: refStart, mainPrice: refStart * (1 - pct / 100), unitPriceText: `${prefix} : ${(refU * (1 - pct / 100)).toFixed(2).replace('.', ',')} €` };
+            return { isDualMultiProduct: false, hasCrossedPrice: allowCross && (pct > 0 || Boolean(manualCross)), crossedPrice: manualCross || refStart, mainPrice: refStart * (1 - pct / 100), unitPriceText: `${prefix} : ${(refU * (1 - pct / 100)).toFixed(2).replace('.', ',')} €` };
         }
 
         function formatCarteUCircleLines(raw, itemPrice, pctVal) {
@@ -2289,7 +2266,7 @@
             const isDShown = snap ? snap.showDate : showDate;
             const dRaw = snap ? snap.dateRaw : $('inputDates').value.trim();
             const dCol = snap ? snap.dateColor : dateColor;
-            const pr = computePromoPricing(item, presetK, discIn, isMech, snap ? snap.applyMechanicPriceCalc : null, snap ? snap.promoCalcBase : null);
+            const pr = computePromoPricing(item, presetK, discIn, isMech, snap ? snap.applyMechanicPriceCalc : null);
             const dispAlc = item.showAlcohol18 !== null ? item.showAlcohol18 : showAlcoholGlobal;
             const autoTrim = snap ? snap.autoTrim : $('chkAutoTrim').checked;
 
@@ -2439,7 +2416,6 @@
                 applyMechanicPriceCalc = Boolean(s.applyMechanicPriceCalc);
                 $('btnTogglePriceCalc').textContent = applyMechanicPriceCalc ? 'Calcul prix : Activé' : 'Calcul prix : Désactivé';
                 $('btnTogglePriceCalc').className = applyMechanicPriceCalc ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-300' : 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400';
-                if (s.promoCalcBase) setPromoCalcBase(s.promoCalcBase);
             }
             if (item.detectedPromo) {
                 showMechanic = Boolean(item.detectedPromo.active);
