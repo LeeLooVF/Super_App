@@ -44,7 +44,7 @@
                     Créez et imprimez vos affiches promo en quelques secondes.
                 </h2>
                 <p class="text-sm sm:text-[15px] text-gray-300 leading-relaxed font-normal">
-                    Import PDF et photo par IA, calcul automatique au kilo ou au litre, mécaniques promotionnelles et bibliothèque partagée.
+                    Import PDF et photo par IA, calcul automatique, mécaniques promotionnelles et bibliothèque partagée.
                 </p>
             </div>
 
@@ -70,30 +70,30 @@
             <div id="siteEntryGateCard" class="w-full max-w-[400px] space-y-6">
                 <div class="space-y-1.5">
                     <h3 id="authPanelTitle" class="text-2xl font-extrabold text-gray-900 tracking-tight">Connexion</h3>
-                    <p id="authPanelSubtitle" class="text-xs sm:text-sm text-gray-500 font-medium">Accédez à votre espace de préparation d'étiquettes.</p>
+                    <p id="authPanelSubtitle" class="text-xs sm:text-sm text-gray-500 font-medium">Accédez à votre espace de préparation.</p>
                 </div>
 
                 <!-- Encadré d'avertissement -->
                 <div class="bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-4 space-y-1.5">
-                    <p class="text-xs font-extrabold text-[#B91C1C]">Information</p>
+                    <p class="text-xs font-extrabold text-[#B91C1C]">Information importante</p>
                     <p class="text-xs text-[#B91C1C]/90 leading-relaxed">
-                        Outil développé en externe, pas hébergé par la coopérative U.
+                        Plateforme indépendante non hébergée par Coopérative U. Les données et identifiants saisis ici ne sont pas enregistrés par la coopérative : par sécurité, utilisez un mot de passe distinct de vos accès professionnels habituels.
                     </p>
                 </div>
 
                 <!-- VUE 1 : CONNEXION -->
-                <form id="loginFormView" class="space-y-3.5">
+                <form id="loginFormView" method="post" action="#" class="space-y-3.5">
                     <div class="space-y-1">
                         <label for="inputLoginName" class="block text-xs font-bold text-gray-700">Nom et prénom</label>
-                        <input type="text" id="inputLoginName" required placeholder="Ex : Jordan Fontana" autocomplete="name" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                        <input type="text" id="inputLoginName" name="username" required placeholder="Ex : Jordan Fontana" autocomplete="username" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
                     </div>
                     <div class="space-y-1">
                         <label for="inputLoginStoreCode" class="block text-xs font-bold text-gray-700">Code magasin (5 chiffres)</label>
-                        <input type="text" id="inputLoginStoreCode" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="12345" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                        <input type="text" id="inputLoginStoreCode" name="storeCode" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="12345" autocomplete="off" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
                     </div>
                     <div class="space-y-1">
                         <label for="inputSiteEntryPasscode" class="block text-xs font-bold text-gray-700">Mot de passe</label>
-                        <input type="password" id="inputSiteEntryPasscode" required placeholder="••••••••" autocomplete="current-password" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                        <input type="password" id="inputSiteEntryPasscode" name="password" required placeholder="••••••••" autocomplete="current-password" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
                     </div>
                     <p id="siteEntryPasscodeError" class="hidden text-xs font-bold text-[#DC2626]"></p>
                     <button type="submit" id="btnSubmitSiteEntryPasscode" class="w-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold py-2.5 px-5 rounded-lg shadow-sm hover:shadow transition text-sm">
@@ -107,18 +107,18 @@
                 </form>
 
                 <!-- VUE 2 : CRÉER UN COMPTE -->
-                <form id="registerFormView" class="hidden space-y-3.5">
+                <form id="registerFormView" method="post" action="#" class="hidden space-y-3.5">
                     <div class="space-y-1">
                         <label for="inputRegName" class="block text-xs font-bold text-gray-700">Nom et prénom</label>
-                        <input type="text" id="inputRegName" required placeholder="Ex : Jordan Fontana" autocomplete="name" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                        <input type="text" id="inputRegName" name="username" required placeholder="Ex : Jordan Fontana" autocomplete="username" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
                     </div>
                     <div class="space-y-1">
                         <label for="inputRegStoreCode" class="block text-xs font-bold text-gray-700">Code magasin (5 chiffres)</label>
-                        <input type="text" id="inputRegStoreCode" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="12345" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                        <input type="text" id="inputRegStoreCode" name="storeCode" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="12345" autocomplete="off" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
                     </div>
                     <div class="space-y-1">
                         <label for="inputRegPassword" class="block text-xs font-bold text-gray-700">Mot de passe</label>
-                        <input type="password" id="inputRegPassword" required minlength="4" placeholder="••••••••" autocomplete="new-password" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
+                        <input type="password" id="inputRegPassword" name="password" required minlength="4" placeholder="••••••••" autocomplete="new-password" class="w-full py-2.5 px-3.5 bg-white border border-gray-300 focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20 focus:outline-none rounded-lg text-sm font-medium text-gray-900 transition">
                     </div>
                     <p id="registerError" class="hidden text-xs font-bold text-[#DC2626]"></p>
                     <button type="submit" id="btnSubmitRegister" class="w-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold py-2.5 px-5 rounded-lg shadow-sm hover:shadow transition text-sm">
@@ -687,7 +687,7 @@
             $('authPanelTitle').textContent = isReg ? 'Créer un compte' : 'Connexion';
             $('authPanelSubtitle').textContent = isReg
                 ? 'Votre compte sera rattaché à votre magasin.'
-                : "Accédez à votre espace de préparation d'étiquettes.";
+                : "Accédez à votre espace de préparation.";
             $('siteEntryPasscodeError').classList.add('hidden');
             $('registerError').classList.add('hidden');
             setTimeout(() => $(isReg ? 'inputRegName' : 'inputLoginName')?.focus(), 60);
@@ -707,9 +707,20 @@
             btn.classList.add('hidden');
         }
 
+        async function saveCredentialsToBrowser(fullName, password, storeCode) {
+            if (storeCode) localStorage.setItem('superu_last_store_code', storeCode);
+            if (window.PasswordCredential && navigator.credentials && typeof navigator.credentials.store === 'function') {
+                try {
+                    const cred = new PasswordCredential({ id: fullName, name: fullName, password: password });
+                    await navigator.credentials.store(cred);
+                } catch (e) {}
+            }
+        }
+
         function unlockWithUser(user) {
             sessionStorage.setItem('superu_site_unlocked', '1');
             sessionStorage.setItem('superu_current_user', JSON.stringify(user || { fullName: 'Administrateur' }));
+            if (user?.storeCode) localStorage.setItem('superu_last_store_code', user.storeCode);
             updateCurrentUserUI();
             $('siteEntryGateModal').classList.add('hidden');
         }
@@ -724,6 +735,11 @@
         }
 
         function checkSiteEntryGate() {
+            const savedStore = localStorage.getItem('superu_last_store_code') || '';
+            if (savedStore) {
+                if ($('inputLoginStoreCode') && !$('inputLoginStoreCode').value) $('inputLoginStoreCode').value = savedStore;
+                if ($('inputRegStoreCode') && !$('inputRegStoreCode').value) $('inputRegStoreCode').value = savedStore;
+            }
             updateCurrentUserUI();
             if (sessionStorage.getItem('superu_site_unlocked') === '1') {
                 $('siteEntryGateModal').classList.add('hidden');
@@ -762,6 +778,7 @@
                 });
                 const json = await res.json();
                 if (json?.ok && json.user) {
+                    await saveCredentialsToBrowser(fullName, password, storeCode);
                     unlockWithUser(json.user);
                 } else {
                     triggerAuthError('siteEntryPasscodeError', json?.error || 'Identifiants ou mot de passe incorrects.');
@@ -789,6 +806,7 @@
                 });
                 const json = await res.json();
                 if (json?.ok && json.user) {
+                    await saveCredentialsToBrowser(fullName, password, storeCode);
                     unlockWithUser(json.user);
                 } else {
                     triggerAuthError('registerError', json?.error || 'Impossible de créer le compte.');
