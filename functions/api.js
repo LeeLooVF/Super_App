@@ -148,13 +148,15 @@ export async function onRequest(context) {
 
         const salt = crypto.randomUUID();
         const passwordHash = await hashPassword(password, salt);
+        const now = Date.now();
         const newUser = {
           id: crypto.randomUUID(),
           fullName,
           storeCode,
           salt,
           passwordHash,
-          createdAt: Date.now()
+          createdAt: now,
+          lastLoginAt: now
         };
         users.push(newUser);
         await bucket.put(USERS_KEY, JSON.stringify(users), {
@@ -197,6 +199,11 @@ export async function onRequest(context) {
           );
         }
 
+        found.lastLoginAt = Date.now();
+        await bucket.put(USERS_KEY, JSON.stringify(users), {
+          httpMetadata: { contentType: "application/json" }
+        });
+
         return new Response(
           JSON.stringify({
             ok: true,
@@ -220,7 +227,8 @@ export async function onRequest(context) {
             id: u.id,
             fullName: u.fullName || "Inconnu",
             storeCode: u.storeCode || "",
-            createdAt: u.createdAt || 0
+            createdAt: u.createdAt || 0,
+            lastLoginAt: u.lastLoginAt || null
           }))
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
