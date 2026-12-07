@@ -253,7 +253,11 @@
                     <label class="block text-[11px] font-extrabold text-gray-700 uppercase">📅 DATES DE L'OFFRE</label>
                     <button type="button" id="btnToggleDate" class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300">🚫 Date masquée</button>
                 </div>
-                <input type="text" id="inputDates" value="DU MARDI 9 AU DIMANCHE 21 SEPTEMBRE 2025*" disabled class="w-full p-1.5 border rounded-lg text-xs font-semibold opacity-50 bg-gray-100">
+                <div class="flex items-center gap-1.5">
+                    <input type="text" id="inputDates" value="DU MARDI 9 AU DIMANCHE 21 SEPTEMBRE 2025*" disabled class="flex-1 min-w-0 p-1.5 border rounded-lg text-xs font-semibold opacity-50 bg-gray-100">
+                    <button type="button" id="btnOpenDatePicker" title="Choisir la date dans un calendrier" class="p-1.5 border border-gray-300 hover:border-red-500 rounded-lg text-xs bg-white hover:bg-red-50 transition shrink-0">📅</button>
+                    <input type="date" id="inputDatePicker" class="sr-only" tabindex="-1">
+                </div>
             </div>
 
             <!-- COULEUR DATE -->
@@ -632,7 +636,7 @@
         let rawLeftImage4 = null, trimmedLeftImage4 = null, labelImage4 = 'Les Prix Bas';
         let rawTopImageA4 = null, trimmedTopImageA4 = null, labelImageA4 = 'Les Prix Bas (A4)';
         let activeBgStockImg = null, activeBgStockLabel = 'Aucun', activeBgStockIsR2 = false;
-        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false;
+        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false, a4DuoHeadToHead = true;
 
         function parseContenanceQtyForUnit(contText, unitType) {
             const txt = (contText || '').trim().toLowerCase().replace(',', '.');
@@ -1817,6 +1821,58 @@
             RefreshActiveView();
         };
 
+        function formatPromoRangeFromStartDate(isoStr) {
+            if (!isoStr) return '';
+            const parts = isoStr.split('-').map(Number);
+            if (parts.length !== 3) return '';
+            const months = ['JANVIER','FÉVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOÛT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DÉCEMBRE'];
+            const start = new Date(parts[0], parts[1] - 1, parts[2]);
+            const end = new Date(start);
+            end.setDate(start.getDate() + 12);
+            const fmtDay = n => n === 1 ? '1ER' : String(n);
+            const sDay = fmtDay(start.getDate()), eDay = fmtDay(end.getDate());
+            const sMonth = months[start.getMonth()], eMonth = months[end.getMonth()];
+            const sYear = start.getFullYear(), eYear = end.getFullYear();
+            if (sYear !== eYear) return `DU MARDI ${sDay} ${sMonth} ${sYear} AU DIMANCHE ${eDay} ${eMonth} ${eYear}*`;
+            if (sMonth !== eMonth) return `DU MARDI ${sDay} ${sMonth} AU DIMANCHE ${eDay} ${eMonth} ${eYear}*`;
+            return `DU MARDI ${sDay} AU DIMANCHE ${eDay} ${eMonth} ${eYear}*`;
+        }
+
+        $('btnOpenDatePicker').onclick = () => {
+            if (!showDate) {
+                $('btnToggleDate').click();
+            }
+            const picker = $('inputDatePicker');
+            if (!picker) return;
+            if (!picker.value) {
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                picker.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            }
+            if (typeof picker.showPicker === 'function') picker.showPicker();
+            else picker.click();
+        };
+
+        $('inputDatePicker').onchange = function() {
+            const formatted = formatPromoRangeFromStartDate(this.value);
+            if (formatted) {
+                $('inputDates').value = formatted;
+                if (draftItem?.detectedPromo) {
+                    draftItem.detectedPromo.text = $('inputDiscountText').value.trim();
+                    draftItem.detectedPromo.unitLabel = $('inputUnitLabel').value;
+                }
+                if (isPdfDepositWorkspaceMode) {
+                    postersList.forEach(it => {
+                        if (it.detectedPromo) {
+                            it.detectedPromo.text = $('inputDiscountText').value.trim();
+                            it.detectedPromo.unitLabel = $('inputUnitLabel').value;
+                        }
+                    });
+                }
+                RefreshActiveView();
+            }
+        };
+
         function syncShowMechanicBtnUI() {
             $('btnToggleDiscountText').textContent = showMechanic ? 'affichée' : 'masquée';
             $('btnToggleDiscountText').className = showMechanic ? 'min-w-[76px] text-center text-[10px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-300' : 'min-w-[76px] text-center text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300';
@@ -2641,59 +2697,105 @@
 
             const ctx = canvas.getContext('2d');
             if (isA4PortraitMode) {
-                canvas.width = 840; canvas.height = 1188;
-                ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 840, 1188);
-                if (refBg?.complete && refBg.naturalWidth > 0) {
-                    ctx.save(); ctx.beginPath(); ctx.rect(0, 235, 840, 953); ctx.clip();
-                    const s = Math.max(840 / refBg.width, 953 / refBg.height);
-                    ctx.drawImage(refBg, (840 - refBg.width * s) / 2, 235 + (953 - refBg.height * s) / 2, refBg.width * s, refBg.height * s);
-                    ctx.restore();
-                }
-                ctx.fillStyle = '#EE1C25'; ctx.fillRect(0, 0, 840, 235);
-                if (activeImg?.complete && activeImg.naturalWidth > 0) {
-                    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 840, 235); ctx.clip();
-                    const s = Math.max(840 / activeImg.width, 235 / activeImg.height);
-                    ctx.drawImage(activeImg, (840 - activeImg.width * s) / 2, (235 - activeImg.height * s) / 2, activeImg.width * s, activeImg.height * s);
-                    ctx.restore();
-                }
-                if (isMech) {
-                    if (pr.isDualMultiProduct) {
-                        drawMultiProductDualPriceBlock(ctx, pr, 235, true, isCarteU, item, showCont);
+                const isDuoA4 = Boolean(typeof a4DuoHeadToHead !== 'undefined' ? a4DuoHeadToHead : true);
+                canvas.width = 840;
+                canvas.height = isDuoA4 ? 2376 : 1188;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                async function renderSingleA4Sheet(targetCtx, offsetY) {
+                    targetCtx.save();
+                    targetCtx.translate(0, offsetY);
+
+                    if (refBg?.complete && refBg.naturalWidth > 0) {
+                        targetCtx.save(); targetCtx.beginPath(); targetCtx.rect(0, 235, 840, 953); targetCtx.clip();
+                        const s = Math.max(840 / refBg.width, 953 / refBg.height);
+                        targetCtx.drawImage(refBg, (840 - refBg.width * s) / 2, 235 + (953 - refBg.height * s) / 2, refBg.width * s, refBg.height * s);
+                        targetCtx.restore();
+                    }
+                    targetCtx.fillStyle = '#EE1C25'; targetCtx.fillRect(0, 0, 840, 235);
+                    if (activeImg?.complete && activeImg.naturalWidth > 0) {
+                        targetCtx.save(); targetCtx.beginPath(); targetCtx.rect(0, 0, 840, 235); targetCtx.clip();
+                        const s = Math.max(840 / activeImg.width, 235 / activeImg.height);
+                        targetCtx.drawImage(activeImg, (840 - activeImg.width * s) / 2, (235 - activeImg.height * s) / 2, activeImg.width * s, activeImg.height * s);
+                        targetCtx.restore();
+                    }
+
+                    // Date déplacée directement sous le bandeau visuel rouge supérieur (encadré rouge)
+                    if (isDShown && dRaw) {
+                        const dateBannerLines = dRaw.split('|').map(s => s.trim()).filter(Boolean);
+                        const boxH = dateBannerLines.length > 1 ? 56 : 40;
+                        targetCtx.fillStyle = dCol === '#FFFFFF' ? '#111827' : '#FFFFFF';
+                        targetCtx.fillRect(0, 235, 840, boxH);
+                        targetCtx.fillStyle = dCol;
+                        targetCtx.font = `800 20px ${FONT_SANS}`;
+                        targetCtx.textAlign = 'center';
+                        dateBannerLines.forEach((l, i) => {
+                            targetCtx.fillText(l, 420, 262 + i * 24);
+                        });
+                    }
+
+                    const topShift = (isDShown && dRaw) ? 38 : 0;
+
+                    if (isMech) {
+                        if (pr.isDualMultiProduct) {
+                            drawMultiProductDualPriceBlock(targetCtx, pr, 235, true, isCarteU, item, showCont);
+                        } else {
+                            if (pr.hasCrossedPrice) {
+                                drawFormattedPrice(targetCtx, pr.crossedPrice, 300, 395 + topShift, true, 422, 1.35, false);
+                                drawFormattedPrice(targetCtx, pr.mainPrice, 285, 555 + topShift, false, 422, 1.35, isCarteU);
+                            } else {
+                                drawFormattedPrice(targetCtx, pr.mainPrice, 285, 500 + topShift, false, 422, 1.35, isCarteU);
+                            }
+                            targetCtx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
+                            const extraY = drawFittedUnitLabelUnderPrice(targetCtx, uLabel, 285, 598 + topShift, 390, 22, 12);
+                            targetCtx.fillStyle = '#000000'; targetCtx.font = `600 21px ${FONT_SANS}`; targetCtx.textAlign = 'center'; targetCtx.fillText(pr.unitPriceText, 285, 628 + topShift + extraY);
+                            if (showCont && item.contenanceText) { targetCtx.fillStyle = '#374151'; targetCtx.font = `700 19px ${FONT_SANS}`; targetCtx.fillText(`Contenance : ${item.contenanceText}`, 285, 655 + topShift + extraY); }
+                        }
+                        await drawPromoCircle(targetCtx, 605, 490 + topShift, 165, discIn, discTxt, true, presetK, item.oldPrice);
                     } else {
                         if (pr.hasCrossedPrice) {
-                            drawFormattedPrice(ctx, pr.crossedPrice, 300, 395, true, 422, 1.35, false);
-                            drawFormattedPrice(ctx, pr.mainPrice, 285, 555, false, 422, 1.35, isCarteU);
+                            drawFormattedPrice(targetCtx, pr.crossedPrice, 435, 395 + topShift, true, 780, 1.35, false);
+                            drawFormattedPrice(targetCtx, pr.mainPrice, 420, 555 + topShift, false, 780, 1.55, isCarteU);
                         } else {
-                            drawFormattedPrice(ctx, pr.mainPrice, 285, 500, false, 422, 1.35, isCarteU);
+                            drawFormattedPrice(targetCtx, pr.mainPrice, 420, 500 + topShift, false, 780, 1.65, isCarteU);
                         }
-                        ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
-                        const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 285, 598, 390, 22, 12);
-                        ctx.fillStyle = '#000000'; ctx.font = `600 21px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 285, 628 + extraY);
-                        if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 19px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 285, 655 + extraY); }
+                        targetCtx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
+                        const extraY = drawFittedUnitLabelUnderPrice(targetCtx, uLabel, 420, (pr.hasCrossedPrice ? 598 : 555) + topShift, 740, 25, 13);
+                        targetCtx.fillStyle = '#000000'; targetCtx.font = `600 23px ${FONT_SANS}`; targetCtx.textAlign = 'center'; targetCtx.fillText(pr.unitPriceText, 420, (pr.hasCrossedPrice ? 630 : 588) + topShift + extraY);
+                        if (showCont && item.contenanceText) { targetCtx.fillStyle = '#374151'; targetCtx.font = `700 21px ${FONT_SANS}`; targetCtx.fillText(`Contenance : ${item.contenanceText}`, 420, (pr.hasCrossedPrice ? 660 : 620) + topShift + extraY); }
                     }
-                    await drawPromoCircle(ctx, 605, 490, 165, discIn, discTxt, true, presetK, item.oldPrice);
-                } else {
-                    if (pr.hasCrossedPrice) {
-                        drawFormattedPrice(ctx, pr.crossedPrice, 435, 395, true, 780, 1.35, false);
-                        drawFormattedPrice(ctx, pr.mainPrice, 420, 555, false, 780, 1.55, isCarteU);
-                    } else {
-                        drawFormattedPrice(ctx, pr.mainPrice, 420, 500, false, 780, 1.65, isCarteU);
-                    }
-                    ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
-                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 420, pr.hasCrossedPrice ? 598 : 555, 740, 25, 13);
-                    ctx.fillStyle = '#000000'; ctx.font = `600 23px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 420, (pr.hasCrossedPrice ? 630 : 588) + extraY);
-                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 21px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 420, (pr.hasCrossedPrice ? 660 : 620) + extraY); }
+
+                    const titleStartY = (isDShown && dRaw) ? 790 : 765;
+                    targetCtx.fillStyle = '#000000'; drawFittedProductTitle(targetCtx, item.productName, 52, titleStartY, 736, 1020, 62, 28, 'left');
+                    if (dispAlc) drawAlcohol18Banner(targetCtx, 38, 1098, 1.05);
+                    if (isDShown && dRaw.includes('*')) { targetCtx.fillStyle = '#000000'; targetCtx.font = `500 15px ${FONT_SANS}`; targetCtx.textAlign = 'left'; targetCtx.fillText("* Selon jour d'ouverture de votre magasin", 42, 1172); }
+                    if (item.gencode) drawVisualBarcode(targetCtx, item.gencode, dispAlc ? 580 : 530, dispAlc ? 1093 : 1166, dispAlc ? 220 : 270, dispAlc ? 42 : 52);
+
+                    targetCtx.restore();
                 }
-                ctx.fillStyle = '#000000'; drawFittedProductTitle(ctx, item.productName, 52, 765, 736, isDShown ? 985 : 1020, 62, 28, 'left');
-                if (isDShown && dRaw) {
-                    const lines = dRaw.split('|').map(s => s.trim()).filter(Boolean);
-                    const sY = dispAlc ? (lines.length > 1 ? 1042 : 1065) : (lines.length > 1 ? 1095 : 1120);
-                    ctx.fillStyle = dCol === '#FFFFFF' ? '#000000' : dCol; ctx.font = `400 21px ${FONT_SANS}`; ctx.textAlign = 'center';
-                    lines.forEach((l, i) => ctx.fillText(l, 420, sY + i * 26));
+
+                await renderSingleA4Sheet(ctx, 0);
+
+                if (isDuoA4) {
+                    // Trait de séparation / pliure discret au centre
+                    ctx.save();
+                    ctx.strokeStyle = '#D1D5DB';
+                    ctx.setLineDash([8, 8]);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 1188);
+                    ctx.lineTo(840, 1188);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Deuxième A4 retournée à 180° (tête-bêche) sur la moitié inférieure
+                    ctx.save();
+                    ctx.translate(840, 2376);
+                    ctx.rotate(Math.PI);
+                    await renderSingleA4Sheet(ctx, 0);
+                    ctx.restore();
                 }
-                if (dispAlc) drawAlcohol18Banner(ctx, 38, 1098, 1.05);
-                if (isDShown && dRaw.includes('*')) { ctx.fillStyle = '#000000'; ctx.font = `500 15px ${FONT_SANS}`; ctx.textAlign = 'left'; ctx.fillText("* Selon jour d'ouverture de votre magasin", 42, 1172); }
-                if (item.gencode) drawVisualBarcode(ctx, item.gencode, dispAlc ? 580 : 530, dispAlc ? 1093 : 1166, dispAlc ? 220 : 270, dispAlc ? 42 : 52);
                 return;
             }
 
