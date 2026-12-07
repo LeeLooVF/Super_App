@@ -335,12 +335,52 @@
             </div>
 
             <!-- VISUEL MÉCANIQUE -->
-            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
+            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2.5">
                 <div class="flex justify-between items-center">
                     <label class="block text-[11px] font-extrabold text-gray-700 uppercase">VISUEL MÉCANIQUE</label>
                     <button type="button" id="btnToggleDiscountText" class="min-w-[76px] text-center text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300">masquée</button>
                 </div>
                 <input type="text" id="inputDiscountText" value="DE REMISE|IMMÉDIATE" disabled class="w-full p-1.5 border rounded-lg text-xs font-semibold opacity-50 bg-gray-100">
+                <div class="space-y-1.5 pt-1 border-t border-gray-100">
+                    <span class="block text-[10px] font-bold text-gray-500 uppercase">Forme du macaron</span>
+                    <div id="promoShapeSelector" class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-shape="circle" title="Rond classique" class="btn-promo-shape p-1.5 rounded-lg border-2 border-red-600 bg-red-50 flex flex-col items-center justify-center gap-0.5 transition">
+                            <svg viewBox="0 0 40 40" class="w-7 h-7"><circle cx="20" cy="20" r="16" fill="#EE1C25"/></svg>
+                            <span class="text-[9px] font-extrabold text-gray-700">Rond</span>
+                        </button>
+                        <button type="button" data-shape="star_sharp" title="Étoile fine (24 pointes)" class="btn-promo-shape p-1.5 rounded-lg border border-gray-200 hover:border-red-400 bg-white flex flex-col items-center justify-center gap-0.5 transition">
+                            <svg viewBox="0 0 40 40" class="w-7 h-7"><polygon fill="#EE1C25" points="20,1 22.1,5.7 26.2,2.4 26.7,7.5 31.6,5.6 30.5,10.6 35.8,10.2 33.2,14.6 38.4,15.8 34.6,19.2 39,21.8 34.4,24 37.8,27.8 32.8,28.5 34.8,33.3 29.8,32.3 30.3,37.4 25.8,35 24.8,40 21.3,36.4 18.7,40 17.7,35 13.2,37.4 13.7,32.3 8.7,33.3 10.7,28.5 5.7,27.8 9.1,24 4.5,21.8 8.9,19.2 5.1,15.8 10.3,14.6 7.7,10.2 13,10.6 11.9,5.6 16.8,7.5 17.3,2.4 21.4,5.7"/></svg>
+                            <span class="text-[9px] font-extrabold text-gray-700">Étoile 1</span>
+                        </button>
+                        <button type="button" data-shape="scallop" title="Macaron vagues" class="btn-promo-shape p-1.5 rounded-lg border border-gray-200 hover:border-red-400 bg-white flex flex-col items-center justify-center gap-0.5 transition">
+                            <svg viewBox="0 0 40 40" class="w-7 h-7"><circle cx="20" cy="20" r="14.5" fill="#EE1C25" stroke="#EE1C25" stroke-width="3.5" stroke-dasharray="2.6 2.8" stroke-linecap="round"/></svg>
+                            <span class="text-[9px] font-extrabold text-gray-700">Vagues</span>
+                        </button>
+                        <button type="button" data-shape="star_wide" title="Étoile large (18 pointes)" class="btn-promo-shape p-1.5 rounded-lg border border-gray-200 hover:border-red-400 bg-white flex flex-col items-center justify-center gap-0.5 transition">
+                            <svg viewBox="0 0 40 40" class="w-7 h-7"><polygon fill="#EE1C25" points="20,2 22.8,6.8 28.2,4.4 28.6,9.9 34.3,9.6 32.5,14.9 37.8,16.8 34,20.9 38,24.8 32.9,27 35,32.2 29.4,32.2 29.3,37.8 24.1,35.6 21.9,40.7 18.1,36.6 14.3,40.3 12.6,35 7.2,36.5 7.8,31 2.2,30.2 5,25.3 0.5,22.3 5,18.9 2.1,14.2 7.6,12.8 6.8,7.3 12.3,8.1 13.8,2.8 18.5,5.8"/></svg>
+                            <span class="text-[9px] font-extrabold text-gray-700">Étoile 2</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="space-y-1.5 pt-1 border-t border-gray-100">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">Couleur du macaron</span>
+                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-gray-600 cursor-pointer">
+                            <span>Libre :</span>
+                            <input type="color" id="inputPromoBadgeColor" value="#EE1C25" class="w-6 h-5 p-0 border border-gray-300 rounded cursor-pointer bg-white">
+                        </label>
+                    </div>
+                    <div id="promoColorSwatches" class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-color="#EE1C25" title="Rouge U" class="btn-promo-color w-6 h-6 rounded-full border-2 border-gray-900 shadow-sm" style="background:#EE1C25"></button>
+                        <button type="button" data-color="#008585" title="Turquoise Carte U" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#008585"></button>
+                        <button type="button" data-color="#111827" title="Noir" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#111827"></button>
+                        <button type="button" data-color="#F97316" title="Orange" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#F97316"></button>
+                        <button type="button" data-color="#16A34A" title="Vert" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#16A34A"></button>
+                        <button type="button" data-color="#2563EB" title="Bleu" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#2563EB"></button>
+                        <button type="button" data-color="#7C3AED" title="Violet" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#7C3AED"></button>
+                        <button type="button" data-color="#DB2777" title="Rose" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#DB2777"></button>
+                    </div>
+                </div>
             </div>
 
             <!-- MENTION SOUS PRIX -->
@@ -642,7 +682,7 @@
         let rawLeftImage4 = null, trimmedLeftImage4 = null, labelImage4 = 'Les Prix Bas';
         let rawTopImageA4 = null, trimmedTopImageA4 = null, labelImageA4 = 'Les Prix Bas (A4)';
         let activeBgStockImg = null, activeBgStockLabel = 'Aucun', activeBgStockIsR2 = false;
-        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false, a4DuoHeadToHead = true;
+        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false, a4DuoHeadToHead = true, promoBadgeShape = 'circle', promoBadgeColor = '#EE1C25', promoBadgeCustomColor = false;
 
         function parseContenanceQtyForUnit(contText, unitType) {
             const txt = (contText || '').trim().toLowerCase().replace(',', '.');
@@ -1088,7 +1128,7 @@
                 showAlcohol18: src.showAlcohol18 !== null ? src.showAlcohol18 : showAlcoholGlobal,
                 detectedPromo: { active: hasPromo, isGlobalSync: false, presetKey: pk, discount: discVal, text: discTxt, unitLabel: $('inputUnitLabel').value, isCarteU: Boolean(p.isCarteU || src.detectedPromo?.isCarteU || /CARTE\s*U/i.test(discTxt)) },
                 snapshotState: {
-                    unitLabel: $('inputUnitLabel').value, showContenance: $('chkShowContenance').checked, showDate, dateRaw: $('inputDates').value.trim(), dateColor, applyMechanicPriceCalc,
+                    unitLabel: $('inputUnitLabel').value, showContenance: $('chkShowContenance').checked, showDate, dateRaw: $('inputDates').value.trim(), dateColor, applyMechanicPriceCalc, promoBadgeShape, promoBadgeColor, promoBadgeCustomColor,
                     autoTrim: $('chkAutoTrim').checked, leftImg4: rawLeftImage4, trimmedLeftImg4: trimmedLeftImage4, labelImage4, topImgA4: rawTopImageA4, trimmedTopImgA4: trimmedTopImageA4, labelImageA4, bgStockImg: activeBgStockImg, bgStockLabel: activeBgStockLabel
                 }
             };
@@ -1930,6 +1970,48 @@
             });
         }
 
+        function syncPromoBadgeControlsUI() {
+            document.querySelectorAll('.btn-promo-shape').forEach(btn => {
+                const isAct = btn.dataset.shape === promoBadgeShape;
+                btn.className = `btn-promo-shape p-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition ${isAct ? 'border-2 border-red-600 bg-red-50 shadow-sm' : 'border border-gray-200 hover:border-red-400 bg-white'}`;
+                btn.querySelectorAll('circle, polygon').forEach(el => {
+                    el.setAttribute('fill', promoBadgeColor);
+                    if (el.hasAttribute('stroke')) el.setAttribute('stroke', promoBadgeColor);
+                });
+            });
+            document.querySelectorAll('.btn-promo-color').forEach(btn => {
+                const isAct = btn.dataset.color.toLowerCase() === promoBadgeColor.toLowerCase();
+                btn.className = `btn-promo-color w-6 h-6 rounded-full shadow-sm transition ${isAct ? 'border-2 border-gray-900 scale-110' : 'border border-gray-300 hover:scale-105'}`;
+            });
+            if ($('inputPromoBadgeColor')) $('inputPromoBadgeColor').value = promoBadgeColor;
+        }
+
+        document.querySelectorAll('.btn-promo-shape').forEach(btn => {
+            btn.onclick = () => {
+                promoBadgeShape = btn.dataset.shape || 'circle';
+                syncPromoBadgeControlsUI();
+                RefreshActiveView();
+            };
+        });
+
+        document.querySelectorAll('.btn-promo-color').forEach(btn => {
+            btn.onclick = () => {
+                promoBadgeColor = btn.dataset.color || '#EE1C25';
+                promoBadgeCustomColor = true;
+                syncPromoBadgeControlsUI();
+                RefreshActiveView();
+            };
+        });
+
+        if ($('inputPromoBadgeColor')) {
+            $('inputPromoBadgeColor').oninput = function() {
+                promoBadgeColor = this.value || '#EE1C25';
+                promoBadgeCustomColor = true;
+                syncPromoBadgeControlsUI();
+                RefreshActiveView();
+            };
+        }
+
         $('btnToggleDiscountText').onclick = function() {
             showMechanic = !showMechanic; syncShowMechanicBtnUI();
             const p = MECHANIC_PRESETS[$('selectMechanicPreset').value] || {};
@@ -2630,14 +2712,56 @@
             }
         }
 
-        async function drawPromoCircle(ctx, cX, cY, rad, discStr, rawDiscText, isA4, pKey = '', itemPrice = 0) {
+        function drawPromoBadgeShape(ctx, cX, cY, rad, shape = 'circle') {
+            ctx.beginPath();
+            if (shape === 'star_sharp' || shape === 'star_wide') {
+                const spikes = shape === 'star_sharp' ? 24 : 18;
+                const outerR = rad * 1.11;
+                const innerR = shape === 'star_sharp' ? rad * 0.90 : rad * 0.91;
+                const step = Math.PI / spikes;
+                for (let i = 0; i < spikes * 2; i++) {
+                    const r = (i % 2 === 0) ? outerR : innerR;
+                    const a = i * step - Math.PI / 2;
+                    const x = cX + Math.cos(a) * r;
+                    const y = cY + Math.sin(a) * r;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+            } else if (shape === 'scallop') {
+                const waves = 26;
+                const baseR = rad * 0.98;
+                const peakR = rad * 1.07;
+                const step = (Math.PI * 2) / waves;
+                for (let i = 0; i < waves; i++) {
+                    const a0 = i * step - Math.PI / 2;
+                    const aMid = a0 + step / 2;
+                    const a1 = (i + 1) * step - Math.PI / 2;
+                    const x0 = cX + Math.cos(a0) * baseR;
+                    const y0 = cY + Math.sin(a0) * baseR;
+                    const cx = cX + Math.cos(aMid) * peakR;
+                    const cy = cY + Math.sin(aMid) * peakR;
+                    const x1 = cX + Math.cos(a1) * baseR;
+                    const y1 = cY + Math.sin(a1) * baseR;
+                    if (i === 0) ctx.moveTo(x0, y0);
+                    ctx.quadraticCurveTo(cx, cy, x1, y1);
+                }
+                ctx.closePath();
+            } else {
+                ctx.arc(cX, cY, rad, 0, Math.PI * 2);
+            }
+            ctx.fill();
+        }
+
+        async function drawPromoCircle(ctx, cX, cY, rad, discStr, rawDiscText, isA4, pKey = '', itemPrice = 0, badgeShape = promoBadgeShape, badgeColor = promoBadgeColor, hasCustomColor = promoBadgeCustomColor) {
             const FONT_SLAB = getActiveFontSlab();
             const p = MECHANIC_PRESETS[pKey] || {};
             const isCarteU = Boolean(p.isCarteU || /CARTE\s*U/i.test(rawDiscText));
 
             if (isCarteU) {
-                ctx.fillStyle = (pKey === 'carte_u_20_immed' || discStr.trim().startsWith('-') || /IMM[ÉE]DIATE/i.test(rawDiscText)) ? '#EE1C25' : '#008585';
-                ctx.beginPath(); ctx.arc(cX, cY, rad, 0, Math.PI * 2); ctx.fill();
+                const defaultCarteUColor = (pKey === 'carte_u_20_immed' || discStr.trim().startsWith('-') || /IMM[ÉE]DIATE/i.test(rawDiscText)) ? '#EE1C25' : '#008585';
+                ctx.fillStyle = hasCustomColor ? badgeColor : defaultCarteUColor;
+                drawPromoBadgeShape(ctx, cX, cY, rad, badgeShape);
                 ctx.fillStyle = '#FFFFFF';
                 const pctM = discStr.match(/(\d+(?:[.,]\d+)?)/), pctVal = pctM ? parseFloat(pctM[1].replace(',', '.')) : 20;
                 const lines = formatCarteUCircleLines(rawDiscText, itemPrice, pctVal);
@@ -2679,7 +2803,7 @@
             }
 
             const lines = rawDiscText ? rawDiscText.split('|').map(s => s.trim()).filter(Boolean) : [];
-            ctx.fillStyle = '#EE1C25'; ctx.beginPath(); ctx.arc(cX, cY, rad, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = badgeColor || '#EE1C25'; drawPromoBadgeShape(ctx, cX, cY, rad, badgeShape);
             ctx.fillStyle = '#FFFFFF';
 
             const uMain = discStr.trim().toUpperCase(), uSub = lines.length === 1 ? lines[0].toUpperCase() : '';
@@ -2796,7 +2920,7 @@
                         ctx.fillStyle = '#000000'; ctx.font = `600 21px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 285, 628 + topShift + extraY);
                         if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 19px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 285, 655 + topShift + extraY); }
                     }
-                    await drawPromoCircle(ctx, 605, 490 + topShift, 165, discIn, discTxt, true, presetK, item.oldPrice);
+                    await drawPromoCircle(ctx, 605, 490 + topShift, 165, discIn, discTxt, true, presetK, item.oldPrice, snap?.promoBadgeShape || promoBadgeShape, snap?.promoBadgeColor || promoBadgeColor, snap ? Boolean(snap.promoBadgeCustomColor) : promoBadgeCustomColor);
                 } else {
                     if (pr.hasCrossedPrice) {
                         drawFormattedPrice(ctx, pr.crossedPrice, 435, 395 + topShift, true, 780, 1.35, false);
@@ -2849,7 +2973,7 @@
                     ctx.fillStyle = '#000000'; ctx.font = `600 15px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 555, 314 + extraY);
                     if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 14px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 555, 334 + extraY); }
                 }
-                await drawPromoCircle(ctx, 782, 185, 114, discIn, discTxt, false, presetK, item.oldPrice);
+                await drawPromoCircle(ctx, 782, 185, 114, discIn, discTxt, false, presetK, item.oldPrice, snap?.promoBadgeShape || promoBadgeShape, snap?.promoBadgeColor || promoBadgeColor, snap ? Boolean(snap.promoBadgeCustomColor) : promoBadgeCustomColor);
             } else {
                 if (pr.hasCrossedPrice) {
                     drawFormattedPrice(ctx, pr.crossedPrice, 580, 162, true, 715, 1.0, false);
@@ -2899,6 +3023,10 @@
                 syncDateInputsDisabledState();
                 $('inputDates').value = s.dateRaw || ''; dateColor = s.dateColor || '#FFFFFF';
                 applyMechanicPriceCalc = Boolean(s.applyMechanicPriceCalc);
+                if (s.promoBadgeShape) promoBadgeShape = s.promoBadgeShape;
+                if (s.promoBadgeColor) promoBadgeColor = s.promoBadgeColor;
+                if (typeof s.promoBadgeCustomColor === 'boolean') promoBadgeCustomColor = s.promoBadgeCustomColor;
+                syncPromoBadgeControlsUI();
                 $('btnTogglePriceCalc').textContent = applyMechanicPriceCalc ? 'Calcul prix : Activé' : 'Calcul prix : Désactivé';
                 $('btnTogglePriceCalc').className = applyMechanicPriceCalc ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-300' : 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400';
             }
