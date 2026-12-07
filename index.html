@@ -147,6 +147,7 @@
                     <div class="inline-flex items-center rounded-lg bg-gray-100 p-0.5 border-2 border-gray-300 shrink-0 gap-1">
                         <button type="button" id="btnFormatStockRayon" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-gray-800 text-white shadow-sm transition">🏷️ Stock Rayon</button>
                         <button type="button" id="btnFormatA4Portrait" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition">📄 A4 Portrait</button>
+                        <button type="button" id="btnToggleA4Duo" title="Activer/désactiver la génération Double A4 tête-bêche (210x594 mm) pour traceuse" class="hidden text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-rose-600 text-white shadow-sm transition">🔄 Double A4 inversé : ON</button>
                     </div>
                     <div class="inline-flex items-center rounded-lg bg-gray-100 p-0.5 border-2 border-gray-300 shrink-0 gap-1">
                         <button type="button" id="btnModeCreation" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-sm transition">✏️ Mode Création</button>
@@ -922,17 +923,35 @@
             if (inp) inp.className = isCarteU ? 'w-full p-1.5 border rounded-lg text-xs font-bold text-teal-700 bg-teal-50/40 border-teal-300 uppercase' : 'w-full p-1.5 border rounded-lg text-xs font-bold text-red-600 uppercase';
         }
 
+        function syncA4DuoBtnUI() {
+            const btn = $('btnToggleA4Duo');
+            if (btn) {
+                btn.classList.toggle('hidden', !isA4PortraitMode);
+                btn.textContent = a4DuoHeadToHead ? '🔄 Double A4 inversé : ON' : '🔄 Double A4 inversé : OFF';
+                btn.className = `${isA4PortraitMode ? '' : 'hidden '}text-[11px] font-extrabold px-2.5 py-1 rounded-md transition ${a4DuoHeadToHead ? 'bg-rose-600 text-white shadow-sm hover:bg-rose-700' : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-200'}`;
+            }
+            if ($('btnDownloadLabel')) {
+                $('btnDownloadLabel').textContent = isA4PortraitMode
+                    ? (a4DuoHeadToHead ? '📄 PDF (DOUBLE A4 594mm)' : '📄 PDF (A4 PORTRAIT)')
+                    : '📄 PDF (STOCK RAYON)';
+            }
+        }
+
         function setFormatMode(a4) {
             isA4PortraitMode = a4;
             $('btnFormatStockRayon').className = isA4PortraitMode ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition' : 'text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-gray-800 text-white shadow-sm transition';
             $('btnFormatA4Portrait').className = isA4PortraitMode ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-red-600 text-white shadow-sm transition' : 'text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition';
-            $('btnDownloadLabel').textContent = isA4PortraitMode ? '📄 PDF (A4 PORTRAIT)' : '📄 PDF (STOCK RAYON)';
+            syncA4DuoBtnUI();
             $('labelZoneImage').textContent = isA4PortraitMode ? '🖼️ 2.IMAGES' : '🖼️ IMAGE';
             $('globalGalleryLabel').textContent = `🖼️ ${isA4PortraitMode ? (labelImageA4 || 'Choisir visuel A4') : (labelImage4 || 'Choisir visuel')}`;
             buildVisualGallery(); renderAllPosters();
         }
         $('btnFormatStockRayon').onclick = () => setFormatMode(false);
         $('btnFormatA4Portrait').onclick = () => setFormatMode(true);
+        $('btnToggleA4Duo').onclick = () => {
+            a4DuoHeadToHead = !a4DuoHeadToHead;
+            syncA4DuoBtnUI();
+        };
 
         function updateActionButtonsByMode() {
             const btnAdd = $('btnAddDraftToList'), btnPdf = $('btnDownloadPdfA4'), btnPrint = $('btnPrintPdfA4');
@@ -3125,7 +3144,7 @@
         $('btnDownloadPdfA4').onclick = () => {
             if ($('btnDownloadPdfA4').disabled) return;
             const pdf = buildGeneratedPdf();
-            if (pdf) pdf.save(isA4PortraitMode ? 'etiquettes_A4_Portrait.pdf' : 'etiquettes_Stock_Rayon.pdf');
+            if (pdf) pdf.save(isA4PortraitMode ? (a4DuoHeadToHead ? 'etiquettes_Double_A4_Traceuse.pdf' : 'etiquettes_A4_Portrait.pdf') : 'etiquettes_Stock_Rayon.pdf');
         };
 
         $('btnPrintPdfA4').onclick = () => {
