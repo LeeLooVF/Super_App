@@ -628,7 +628,7 @@
             </div>
             <div class="flex items-center gap-2.5">
                 <button type="button" id="btnPrintLightboxDoc" class="text-xs font-extrabold bg-emerald-600 text-white px-4 py-2 rounded-lg shadow">🖨️ Imprimer</button>
-                <button type="button" id="btnDownloadLightboxDoc" class="text-xs font-extrabold bg-indigo-600 text-white px-4 py-2 rounded-lg shadow">⬇️ Télécharger</button>
+                <button type="button" id="btnDownloadLightboxDoc" class="text-xs font-extrabold bg-indigo-600 text-white px-4 py-2 rounded-lg shadow">⬇️ Télécharger PDF</button>
                 <button type="button" id="btnCloseLightboxModal" class="text-xs font-bold bg-gray-200 hover:bg-red-600 hover:text-white px-3 py-2 rounded-lg">✕ Fermer</button>
             </div>
         </div>
@@ -1352,33 +1352,66 @@
             img.src = dUrl;
         });
 
+        async function renderPdfFirstPageThumbnail(file, maxW = 1200) {
+            try {
+                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                const page = await pdf.getPage(1);
+                const baseVp = page.getViewport({ scale: 1 });
+                const scale = Math.min(2.0, Math.max(0.25, maxW / Math.max(baseVp.width, 1)));
+                const vp = page.getViewport({ scale });
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(vp.width));
+                c.height = Math.max(1, Math.round(vp.height));
+                await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                return canvasToWebPDataUrl(c, 0.78);
+            } catch (e) {
+                return '';
+            }
+        }
+
         async function uploadToR2OrLocal(folder, label, fileName, fileType, dataUrl, previewDataUrl, subFolder = 'Général') {
             const normSub = normalizeFolderPath(subFolder), badge = $('r2SyncBadge');
             let finalDataUrl = dataUrl, finalPreviewUrl = previewDataUrl || dataUrl, finalFileName = fileName;
             if (folder === 'ready_banners' && fileType === 'BANNER') {
                 // Préserve le fichier original intact (dimensions 6m & DPI) + miniature légère
-                finalPreviewUrl = previewDataUrl && previewDataUrl !== dataUrl ? previewDataUrl : await createThumbnailWebP(dataUrl, 1800, 0.85);
+                finalPreviewUrl = previewDataUrl && previewDataUrl !== dataUrl
+                    ? await createThumbnailWebP(previewDataUrl, 1200, 0.78)
+                    : await createThumbnailWebP(dataUrl, 1200, 0.78);
             } else if (fileType === 'IMAGE') {
                 finalDataUrl = await convertDataUrlToWebP(dataUrl, 0.88);
-                finalPreviewUrl = finalDataUrl; finalFileName = ensureWebpFileName(fileName);
+                finalPreviewUrl = await createThumbnailWebP(finalDataUrl, 900, 0.78);
+                finalFileName = ensureWebpFileName(fileName);
             } else if (fileType === 'PDF' && previewDataUrl) {
-                finalPreviewUrl = await convertDataUrlToWebP(previewDataUrl, 0.85);
+                finalPreviewUrl = await createThumbnailWebP(previewDataUrl, 1200, 0.78);
             }
+
+            let r2Error = '';
             try {
-                if (badge) badge.textContent = '⏳ Envoi WebP R2...';
+                if (badge) badge.textContent = '⏳ Envoi vers R2...';
                 const res = await fetch(R2_API_ENDPOINT, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ folder, subFolder: normSub, label, fileName: finalFileName, fileType, dataUrl: finalDataUrl, previewDataUrl: finalPreviewUrl })
                 });
-                const json = await res.json();
-                if (json?.ok) { if (badge) badge.textContent = '☁️ R2 Synchronisé'; await syncAllFromR2(); return json.file; }
-            } catch (e) { if (badge) badge.textContent = '💾 Mode Local'; }
+                const rawTxt = await res.text();
+                let json = null;
+                try { json = JSON.parse(rawTxt); } catch (parseErr) {}
+                if (res.ok && json?.ok) {
+                    if (badge) badge.textContent = '☁️ R2 Synchronisé';
+                    await syncAllFromR2();
+                    return { ok: true, storedIn: 'r2', file: json.file };
+                }
+                r2Error = json?.error || `HTTP ${res.status}${res.status === 413 ? ' (fichier trop volumineux pour la requête Cloudflare)' : ''}`;
+            } catch (e) {
+                r2Error = e?.message || 'Erreur réseau / limite serveur';
+            }
 
+            if (badge) badge.textContent = '💾 Mode Local';
             if (folder.startsWith('ready_')) {
                 await dbAdd(READY_DOCS_STORE, { folder: folder === 'ready_docs' ? 'ready_deposited' : folder, subFolder: normSub, name: label, fileName: finalFileName, fileType, previewDataUrl: finalPreviewUrl, rawDataUrl: finalDataUrl, date: Date.now() });
             } else {
                 await dbAdd(STORE_NAME, { label, dataUrl: finalDataUrl, folder, date: Date.now() });
             }
+            return { ok: false, storedIn: 'local', error: r2Error };
         }
 
         async function createSubFolderOnR2(tab, subPath) {
@@ -1701,27 +1734,34 @@
 
         $('inputUploadReadyDocs').onchange = async function(e) {
             const files = Array.from(e.target.files); if (!files.length) return;
-            $('readyDocsUploadStatus').textContent = `⏳ Compression & Envoi R2...`;
+            $('readyDocsUploadStatus').textContent = `⏳ Préparation & Envoi R2...`;
+            let r2Count = 0, localCount = 0, lastErr = '';
             for (const f of files) {
                 const ext = (f.name.split('.').pop() || '').toUpperCase();
                 const dUrl = await readFileAsDataURL(f);
+                let result = null;
                 if (f.type === 'application/pdf' || ext === 'PDF') {
-                    const pages = await loadFileToPages(f);
-                    for (let p = 0; p < pages.length; p++) {
-                        const lbl = pages.length > 1 ? `${f.name.replace(/\.[^.]+$/, '')} (Page ${p + 1})` : f.name;
-                        await uploadToR2OrLocal(activeLibraryTab, lbl, f.name, 'PDF', dUrl, canvasToWebPDataUrl(pages[p].canvas, 0.85), activeLibrarySubFolder);
-                    }
+                    $('readyDocsUploadStatus').textContent = `⏳ Envoi PDF "${f.name}" vers R2...`;
+                    const thumb = await renderPdfFirstPageThumbnail(f, 1200);
+                    result = await uploadToR2OrLocal(activeLibraryTab, f.name.replace(/\.[^.]+$/, ''), f.name, 'PDF', dUrl, thumb, activeLibrarySubFolder);
                 } else if (ext === 'SVG') {
-                    await uploadToR2OrLocal(activeLibraryTab, f.name, f.name, 'SVG', dUrl, dUrl, activeLibrarySubFolder);
+                    result = await uploadToR2OrLocal(activeLibraryTab, f.name, f.name, 'SVG', dUrl, dUrl, activeLibrarySubFolder);
                 } else if (activeLibraryTab === 'ready_banners') {
-                    $('readyDocsUploadStatus').textContent = `⏳ Envoi bannière taille réelle (sans compression)...`;
-                    await uploadToR2OrLocal('ready_banners', f.name.replace(/\.[^.]+$/, ''), f.name, 'BANNER', dUrl, '', activeLibrarySubFolder);
+                    $('readyDocsUploadStatus').textContent = `⏳ Envoi bannière "${f.name}" vers R2...`;
+                    result = await uploadToR2OrLocal('ready_banners', f.name.replace(/\.[^.]+$/, ''), f.name, 'BANNER', dUrl, '', activeLibrarySubFolder);
                 } else {
-                    await uploadToR2OrLocal(activeLibraryTab, f.name.replace(/\.[^.]+$/, ''), ensureWebpFileName(f.name), 'IMAGE', dUrl, dUrl, activeLibrarySubFolder);
+                    result = await uploadToR2OrLocal(activeLibraryTab, f.name.replace(/\.[^.]+$/, ''), ensureWebpFileName(f.name), 'IMAGE', dUrl, dUrl, activeLibrarySubFolder);
                 }
+                if (result?.storedIn === 'r2') r2Count++;
+                else { localCount++; lastErr = result?.error || 'Échec R2'; }
             }
-            $('readyDocsUploadStatus').textContent = '✅ Enregistré sur R2 !';
-            setTimeout(() => $('readyDocsUploadStatus').textContent = '', 3500); this.value = '';
+            if (localCount === 0) {
+                $('readyDocsUploadStatus').textContent = `✅ ${r2Count} fichier(s) enregistré(s) sur R2 !`;
+            } else {
+                $('readyDocsUploadStatus').textContent = `⚠️ ${localCount} fichier(s) enregistré(s) en LOCAL uniquement (${lastErr})`;
+                alert(`⚠️ L'envoi vers Cloudflare R2 a échoué pour ${localCount} fichier(s) (${lastErr}).\nLe fichier a été sauvegardé en LOCAL sur ce navigateur uniquement (badge "💾 Local").`);
+            }
+            setTimeout(() => $('readyDocsUploadStatus').textContent = '', 6000); this.value = '';
         };
 
         function renderReadyDocsGrid(filter = '') {
@@ -1757,55 +1797,127 @@
 
             docs.forEach(doc => {
                 const isBanner = isBannersTab || doc.fileType === 'BANNER';
+                const isOnR2 = Boolean(doc.r2Key);
+                const syncBadgeHtml = isOnR2
+                    ? `<span title="Partagé en ligne sur Cloudflare R2 pour tous les comptes" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0">☁️ R2</span>`
+                    : `<span title="Enregistré uniquement en local sur ce navigateur (non visible sur les autres PC)" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400 shrink-0">💾 Local</span>`;
                 const bColor = isBanner ? 'bg-rose-600 text-white' : (doc.fileType === 'PDF' ? 'bg-red-600 text-white' : (doc.fileType === 'SVG' ? 'bg-amber-500 text-white' : 'bg-indigo-600 text-white'));
                 const badgeLabel = isBanner ? 'BANNIÈRE 6M' : doc.fileType;
                 const card = document.createElement('div');
-                card.className = `relative bg-white border-2 border-gray-200 ${isBanner ? 'hover:border-rose-600 p-3.5' : 'hover:border-indigo-600 p-2.5'} rounded-xl flex flex-col justify-between gap-2.5 shadow-sm cursor-pointer`;
+                card.className = `relative bg-white border-2 ${isOnR2 ? 'border-gray-200' : 'border-amber-300 bg-amber-50/20'} ${isBanner ? 'hover:border-rose-600 p-3.5' : 'hover:border-indigo-600 p-2.5'} rounded-xl flex flex-col justify-between gap-2.5 shadow-sm cursor-pointer`;
                 card.innerHTML = isBanner
                     ? `
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${bColor} shrink-0">${badgeLabel}</span>
+                            ${syncBadgeHtml}
                             <p class="text-xs sm:text-sm font-extrabold text-gray-800 truncate">${doc.name}</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" class="btn-dw bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-lg shadow-sm transition">⬇️ Télécharger pour Traceuse (6m)</button>
+                            <button type="button" class="btn-dw bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-lg shadow-sm transition">⬇️ Télécharger PDF (6m)</button>
                             <button type="button" class="btn-mv text-xs px-1.5 py-1 hover:text-blue-600">✏️</button>
                             <button type="button" class="btn-dl text-xs px-1.5 py-1 hover:text-red-600">✕</button>
                         </div>
                     </div>
                     <div class="w-full bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100 p-2"><img src="${doc.previewDataUrl}" class="w-full h-auto max-h-56 object-contain"></div>`
                     : `
-                    <div class="flex justify-between items-center"><span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${bColor}">${badgeLabel}</span><div class="flex gap-1"><button type="button" class="btn-mv text-xs px-1 hover:text-blue-600">✏️</button><button type="button" class="btn-dl text-xs px-1 hover:text-red-600">✕</button></div></div>
+                    <div class="flex justify-between items-center gap-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded ${bColor}">${badgeLabel}</span>${syncBadgeHtml}</div><div class="flex gap-1 shrink-0"><button type="button" class="btn-mv text-xs px-1 hover:text-blue-600">✏️</button><button type="button" class="btn-dl text-xs px-1 hover:text-red-600">✕</button></div></div>
                     <div class="w-full h-40 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100 p-1"><img src="${doc.previewDataUrl}" class="max-w-full max-h-full object-contain"></div>
-                    <div class="space-y-1.5"><p class="text-xs font-extrabold text-gray-800 truncate text-center">${doc.name}</p><div class="flex gap-1.5"><button type="button" class="btn-pr flex-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 text-[11px] font-bold py-1 rounded">🖨️ Imprimer</button><button type="button" class="btn-dw flex-1 bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 text-[11px] font-bold py-1 rounded">⬇️ Téléch.</button></div></div>`;
+                    <div class="space-y-1.5"><p class="text-xs font-extrabold text-gray-800 truncate text-center">${doc.name}</p><div class="flex gap-1.5"><button type="button" class="btn-pr flex-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 text-[11px] font-bold py-1 rounded">🖨️ Imprimer</button><button type="button" class="btn-dw flex-1 bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 text-[11px] font-bold py-1 rounded">⬇️ PDF</button></div></div>`;
                 card.onclick = e => {
                     if (e.target.closest('.btn-mv')) { e.stopPropagation(); pendingMoveRenameDoc = doc; $('inputMoveRenameLabel').value = doc.name || ''; const t = doc.folder === 'ready_generated' ? 'ready_generated' : (doc.folder === 'ready_banners' ? 'ready_banners' : 'ready_deposited'); $('selectMoveTargetTab').value = t; populateMoveTargetSubFolders(t, normalizeFolderPath(doc.subFolder)); $('inputMoveCustomSubFolder').value = ''; $('inputMovePasscode').value = ''; return $('moveRenameFileModal').classList.remove('hidden'); }
                     if (e.target.closest('.btn-dl')) { e.stopPropagation(); return deleteSharedOrLocalItemWithPassword(doc, READY_DOCS_STORE, doc.name); }
                     if (e.target.closest('.btn-pr')) { e.stopPropagation(); return printReadyDocument(doc); }
                     if (e.target.closest('.btn-dw')) { e.stopPropagation(); return downloadReadyDocument(doc); }
-                    currentLightboxDoc = doc; $('lightboxTitle').textContent = doc.name; $('lightboxTypeBadge').textContent = doc.fileType; $('lightboxImagePreview').src = doc.previewDataUrl; $('docLightboxModal').classList.remove('hidden');
+                    currentLightboxDoc = doc; $('lightboxTitle').textContent = doc.name; $('lightboxTypeBadge').textContent = `${doc.fileType} · ${isOnR2 ? '☁️ R2' : '💾 Local'}`; $('lightboxImagePreview').src = doc.previewDataUrl; $('docLightboxModal').classList.remove('hidden');
                 };
                 grid.appendChild(card);
             });
         }
 
         $('btnCloseLightboxModal').onclick = () => { $('docLightboxModal').classList.add('hidden'); currentLightboxDoc = null; };
+        const ensurePdfFileName = f => `${(f || 'document').replace(/\.[^.]+$/, '')}.pdf`;
+
         async function downloadReadyDocument(doc) {
             const url = doc.rawDataUrl || doc.previewDataUrl;
-            const fName = doc.fileName || doc.name || 'document';
+            const origName = doc.fileName || doc.name || 'document';
+            const pdfName = ensurePdfFileName(origName);
+            const isAlreadyPdf = doc.fileType === 'PDF'
+                || /\.pdf$/i.test(origName)
+                || (typeof url === 'string' && url.startsWith('data:application/pdf'));
+
+            let fetchedBlob = null;
             try {
                 const resp = await fetch(url);
-                if (resp.ok) {
-                    const blobUrl = URL.createObjectURL(await resp.blob());
-                    const a = document.createElement('a'); a.href = blobUrl; a.download = fName;
+                if (resp.ok) fetchedBlob = await resp.blob();
+            } catch (e) {}
+
+            // 1) Si le fichier est déjà un PDF, téléchargement direct en .pdf
+            if (isAlreadyPdf || fetchedBlob?.type === 'application/pdf') {
+                if (fetchedBlob) {
+                    const blobUrl = URL.createObjectURL(fetchedBlob);
+                    const a = document.createElement('a'); a.href = blobUrl; a.download = pdfName;
                     document.body.appendChild(a); a.click(); document.body.removeChild(a);
                     setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
                     return;
                 }
-            } catch (e) {}
-            const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.download = fName;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.download = pdfName;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                return;
+            }
+
+            // 2) Sinon (WebP, PNG, JPG, SVG, Bannière...), conversion forcée en PDF
+            try {
+                const imgSrc = fetchedBlob ? URL.createObjectURL(fetchedBlob) : url;
+                const img = await new Promise((res, rej) => {
+                    const im = new Image();
+                    if (!fetchedBlob && window.location.protocol !== 'file:') im.crossOrigin = 'anonymous';
+                    im.onload = () => res(im);
+                    im.onerror = rej;
+                    im.src = imgSrc;
+                });
+                const w = img.naturalWidth || img.width || 1000;
+                const h = img.naturalHeight || img.height || 1000;
+                const cv = document.createElement('canvas');
+                cv.width = w; cv.height = h;
+                const ctx = cv.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                if (fetchedBlob) URL.revokeObjectURL(imgSrc);
+
+                const imgData = cv.toDataURL('image/jpeg', 0.95);
+                const isBanner = doc.folder === 'ready_banners' || doc.fileType === 'BANNER' || (Math.max(w, h) / Math.max(1, Math.min(w, h)) >= 2.5);
+
+                let pdf;
+                if (isBanner) {
+                    // Format traceuse 594 mm de hauteur (ou largeur si verticale)
+                    if (w >= h) {
+                        const hMm = 594;
+                        const wMm = Math.min(6000, Math.max(594, Math.round(hMm * (w / h))));
+                        pdf = new window.jspdf.jsPDF('l', 'mm', [wMm, hMm]);
+                        pdf.addImage(imgData, 'JPEG', 0, 0, wMm, hMm);
+                    } else {
+                        const wMm = 594;
+                        const hMm = Math.min(6000, Math.max(594, Math.round(wMm * (h / w))));
+                        pdf = new window.jspdf.jsPDF('p', 'mm', [wMm, hMm]);
+                        pdf.addImage(imgData, 'JPEG', 0, 0, wMm, hMm);
+                    }
+                } else {
+                    const isLandscape = w > h;
+                    const pageW = isLandscape ? 297 : 210;
+                    const pageH = isLandscape ? 210 : 297;
+                    const scale = Math.min(pageW / w, pageH / h);
+                    const drawW = w * scale, drawH = h * scale;
+                    const offX = (pageW - drawW) / 2, offY = (pageH - drawH) / 2;
+                    pdf = new window.jspdf.jsPDF(isLandscape ? 'l' : 'p', 'mm', 'a4');
+                    pdf.addImage(imgData, 'JPEG', offX, offY, drawW, drawH);
+                }
+                pdf.save(pdfName);
+                return;
+            } catch (err) {
+                alert("⚠️ Impossible de convertir ce fichier en PDF automatiquement : " + (err?.message || err));
+            }
         }
         function printReadyDocument(doc) {
             const w = window.open('', '_blank'); if (!w) return alert("Autorise les pop-ups pour imprimer.");
