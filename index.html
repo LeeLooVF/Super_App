@@ -265,7 +265,7 @@
 
             <!-- ÉDITEUR DIRECT -->
             <div id="manualEditorCard" class="bg-white p-4 rounded-xl shadow-md space-y-3">
-                <div class="flex flex-wrap items-center justify-between border-b pb-2.5 gap-2 text-xs">
+                <div class="poster-individual-toolbar flex flex-wrap items-center justify-between border-b pb-2.5 gap-2 text-xs">
                     <div class="flex items-center gap-2 flex-1 min-w-[260px]">
                         <span id="draftNumberBadge" class="bg-gray-800 text-white font-bold px-2 py-1 rounded shrink-0">#1</span>
                         <input type="text" id="draftProductName" value="NOUVEAU PRODUIT" class="w-64 sm:w-80 font-bold uppercase border rounded px-2.5 py-1 text-gray-800 focus:border-red-500 focus:outline-none" placeholder="NOM DU PRODUIT (| = saut de ligne)">
@@ -413,7 +413,7 @@
             </div>
 
             <!-- VISUEL MÉCANIQUE -->
-            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2.5">
+            <div id="visuelMecaniqueCard" class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2.5">
                 <div class="flex justify-between items-center">
                     <label class="block text-[11px] font-extrabold text-gray-700 uppercase">VISUEL MÉCANIQUE</label>
                     <button type="button" id="btnToggleDiscountText" class="min-w-[76px] text-center text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300">masquée</button>
@@ -462,7 +462,7 @@
             </div>
 
             <!-- MENTION SOUS PRIX -->
-            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
+            <div id="mentionSousPrixCard" class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
                 <div class="flex justify-between items-center">
                     <label class="block text-[11px] font-extrabold text-gray-700 uppercase">📌 MENTION SOUS PRIX</label>
                     <label class="flex items-center gap-1 text-[11px] font-bold text-blue-700 cursor-pointer"><input type="checkbox" id="chkShowContenance" checked class="rounded text-blue-600"><span>Afficher contenance</span></label>
@@ -3292,7 +3292,7 @@
                     const card = document.createElement('div');
                     card.className = 'bg-white p-4 rounded-xl shadow border border-blue-200 space-y-3';
                     card.innerHTML = `
-                        <div class="flex flex-wrap items-center justify-between border-b pb-2.5 gap-2 text-xs">
+                        <div class="poster-individual-toolbar flex flex-wrap items-center justify-between border-b pb-2.5 gap-2 text-xs">
                             <div class="flex items-center gap-2 flex-1 min-w-[260px]">
                                 <span class="bg-blue-700 text-white font-bold px-2 py-1 rounded shrink-0">#${idx + 1}</span>
                                 <input type="text" data-idx="${idx}" class="inp-list-name w-60 sm:w-72 font-bold uppercase border rounded px-2.5 py-1 text-gray-800 focus:border-blue-600 focus:outline-none" value="${(it.productName || '').replace(/"/g, '&quot;')}">
@@ -3537,18 +3537,7 @@
 
         if ($('btnOpenBannerGeneratorModal')) {
             $('btnOpenBannerGeneratorModal').onclick = () => {
-                const frame = $('bannerGeneratorFrame');
-                const modal = $('bannerGeneratorModal');
-                if (!frame || !modal) return;
-                const url = buildBannerAssemblerUrl();
-                frame.onload = () => {
-                    try {
-                        const acc = getCurrentAccountForBanner();
-                        frame.contentWindow?.postMessage({ type: 'SUPERU_SET_ACCOUNT', user: acc }, '*');
-                    } catch (_) {}
-                };
-                frame.src = url;
-                modal.classList.remove('hidden');
+                window.open(buildBannerAssemblerUrl(), '_blank', 'noopener,noreferrer');
             };
         }
 
@@ -3576,6 +3565,7 @@
         // ====================================================================
         let labelTourStep = 0;
         let labelTourDateSubStep = "ask"; // "ask" | "toggle" | "pick"
+        const LABEL_TOUR_TOTAL = 10;
 
         function getDepositPdfTarget() {
             const hBtn = $("btnHeaderDepositPdf");
@@ -3585,6 +3575,14 @@
             return $("btnModeGenereListe");
         }
 
+        function getIndividualToolsTarget() {
+            const listToolbar = document.querySelector("#postersContainer .poster-individual-toolbar");
+            if (listToolbar) return listToolbar;
+            const draftToolbar = document.querySelector("#manualEditorCard .poster-individual-toolbar");
+            if (draftToolbar && !$("manualEditorCard").classList.contains("hidden")) return draftToolbar;
+            return $("savedListSection");
+        }
+
         function getLabelTourTarget(step) {
             if (step === 1) return getDepositPdfTarget();
             if (step === 2) {
@@ -3592,15 +3590,18 @@
                 return $("btnToggleDate");
             }
             if (step === 3) return $("btnOpenGlobalGallery");
-            if (step === 4) return $("btnPrintPdfA4");
+            if (step === 4) return getIndividualToolsTarget();
+            if (step === 5) return $("visuelMecaniqueCard");
+            if (step === 6) return $("btnToggleCrossedPrice");
+            if (step === 7) return $("btnTogglePriceCalc");
+            if (step === 8) return $("mentionSousPrixCard");
+            if (step === 9) return $("btnToggleAlcohol18");
+            if (step === 10) return $("btnPrintPdfA4");
             return null;
         }
 
         function clearLabelTourHighlights() {
-            [$("btnHeaderDepositPdf"), $("btnToggleDate"), $("dateRangePickerPanel"), $("btnOpenGlobalGallery"), $("btnPrintPdfA4"), $("btnModeGenereListe")].forEach(el => {
-                if (el) el.classList.remove("label-tour-blink");
-            });
-            document.querySelectorAll('#postersContainer label[for="inputBlueLabel"]').forEach(el => {
+            document.querySelectorAll(".label-tour-blink").forEach(el => {
                 el.classList.remove("label-tour-blink");
             });
         }
@@ -3696,8 +3697,8 @@
 
             if (step === 1) {
                 if (!isPdfDepositWorkspaceMode) setWorkspaceMode(true);
-                badge.textContent = "Étape 1 / 4 — Dépôt PDF";
-                msg.textContent = "Déposez vos PDF ici (vous pouvez déposer plusieurs PDF d'un seul coup) pour générer vos étiquettes. Les prix barrés sont déjà pris en charge automatiquement.";
+                badge.textContent = "Étape 1 / " + LABEL_TOUR_TOTAL + " — Dépôt PDF";
+                msg.textContent = "Déposez vos PDF ici (vous pouvez déposer plusieurs PDF d'un seul coup) pour générer vos étiquettes.";
                 if (postersList.length > 0) {
                     mkBtn("Suivant : Date promo →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
                         labelTourDateSubStep = "ask";
@@ -3705,7 +3706,7 @@
                     });
                 }
             } else if (step === 2) {
-                badge.textContent = "Étape 2 / 4 — Date promo";
+                badge.textContent = "Étape 2 / " + LABEL_TOUR_TOTAL + " — Date promo";
                 if (labelTourDateSubStep === "ask") {
                     msg.textContent = "Vos étiquettes sont générées ! Attention, ce réglage s'applique à l'intégralité des étiquettes. Est-ce qu'une date de promotion est nécessaire pour l'ensemble de vos étiquettes ?";
                     mkBtn("Oui, ajouter une date", "bg-emerald-500 text-white hover:bg-emerald-600", () => {
@@ -3723,12 +3724,36 @@
                     mkBtn("Suivant : Choix image →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(3));
                 }
             } else if (step === 3) {
-                badge.textContent = "Étape 3 / 4 — Choix image";
+                badge.textContent = "Étape 3 / " + LABEL_TOUR_TOTAL + " — Choix image";
                 msg.textContent = "Sélectionner ici votre image (dans la fenêtre qui s'ouvre, vous pouvez aussi cliquer sur « Déposer sur R2 » pour ajouter votre propre visuel).";
-                mkBtn("Suivant : Imprimer →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(4));
+                mkBtn("Suivant : Outils individuels →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(4));
             } else if (step === 4) {
-                badge.textContent = "Étape 4 / 4 — Impression";
-                msg.textContent = "Vos étiquettes sont prêtes avec votre image et votre date ! Cliquez sur « Imprimer » pour ouvrir le panneau de l'imprimante et gérer vos réglages.";
+                badge.textContent = "Étape 4 / " + LABEL_TOUR_TOTAL + " — Outils individuels";
+                msg.textContent = "Cette barre au-dessus de chaque étiquette permet d'ajuster chaque produit individuellement : nom du produit, promo ON/OFF, logo -18, prix, prix barré, prix à l'unité, unité, contenance, code-barres EAN ou suppression.";
+                mkBtn("Suivant : Visuel mécanique →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(5));
+            } else if (step === 5) {
+                badge.textContent = "Étape 5 / " + LABEL_TOUR_TOTAL + " — Visuel mécanique";
+                msg.textContent = "Ici vous pouvez afficher ou masquer le macaron promo sur vos étiquettes, personnaliser son texte, choisir sa forme (Rond, Étoile 1, Vagues, Étoile 2) et changer sa couleur.";
+                mkBtn("Suivant : Prix barré →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(6));
+            } else if (step === 6) {
+                badge.textContent = "Étape 6 / " + LABEL_TOUR_TOTAL + " — Prix barré";
+                msg.textContent = "Ce bouton active ou désactive globalement l'affichage du prix barré (ancien prix) au-dessus du prix principal sur vos étiquettes.";
+                mkBtn("Suivant : Calcul de prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(7));
+            } else if (step === 7) {
+                badge.textContent = "Étape 7 / " + LABEL_TOUR_TOTAL + " — Calcul de prix";
+                msg.textContent = "Activez cette option pour recalculer automatiquement le prix final et le prix au kg/L en fonction de la mécanique choisie (remise %, remise €, 1+1, etc.).";
+                mkBtn("Suivant : Mention sous prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(8));
+            } else if (step === 8) {
+                badge.textContent = "Étape 8 / " + LABEL_TOUR_TOTAL + " — Mention sous prix";
+                msg.textContent = "Personnalisez ici le texte affiché juste sous le prix (ex : LE PRODUIT, utilisez | pour un saut de ligne) et cochez ou décochez « Afficher contenance ».";
+                mkBtn("Suivant : Alcool -18 →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(9));
+            } else if (step === 9) {
+                badge.textContent = "Étape 9 / " + LABEL_TOUR_TOTAL + " — Message -18 Alcool";
+                msg.textContent = "Cliquez sur « -18 Alcool » pour ajouter ou retirer le bandeau légal d'interdiction de vente d'alcool aux mineurs sur l'ensemble des étiquettes.";
+                mkBtn("Suivant : Imprimer →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(10));
+            } else if (step === 10) {
+                badge.textContent = "Étape 10 / " + LABEL_TOUR_TOTAL + " — Impression";
+                msg.textContent = "Tout est prêt ! Cliquez sur « Imprimer » pour ouvrir le panneau de votre imprimante et gérer vos réglages d'impression.";
                 mkBtn("Terminer", "bg-emerald-500 text-white hover:bg-emerald-600", () => setLabelTourStep(0));
             }
 
@@ -3779,7 +3804,7 @@
             const origPrintClick = $("btnPrintPdfA4").onclick;
             $("btnPrintPdfA4").onclick = function(e) {
                 if (origPrintClick) origPrintClick.call(this, e);
-                if (labelTourStep === 4) {
+                if (labelTourStep === 10) {
                     setLabelTourStep(0);
                 }
             };
