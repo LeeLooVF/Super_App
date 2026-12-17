@@ -20,6 +20,81 @@
         input[type=number] { -moz-appearance: textfield; }
         @keyframes shakeError { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
         .shake-anim { animation: shakeError 0.35s ease-in-out; }
+        .btn-how-it-works {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            border: 2px solid #fbbf24;
+            color: #ffffff;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 11px;
+            cursor: pointer;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
+            animation: labelTourIdlePulse 2s infinite;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .btn-how-it-works:hover {
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+        }
+        .btn-how-it-works.active-tour {
+            animation: none;
+            background: #1f2937;
+            border-color: #64748b;
+        }
+        @keyframes labelTourIdlePulse {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); transform: scale(1); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); transform: scale(1.03); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); transform: scale(1); }
+        }
+        .label-tour-blink {
+            position: relative;
+            z-index: 65 !important;
+            animation: labelTourBlinkAnim 1.05s infinite ease-in-out !important;
+        }
+        @keyframes labelTourBlinkAnim {
+            0%, 100% {
+                box-shadow: 0 0 0 3px #f59e0b, 0 0 0 8px rgba(245, 158, 11, 0.38);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 6px #fde047, 0 0 22px 12px rgba(245, 158, 11, 0.65);
+                transform: scale(1.04);
+            }
+        }
+        .label-tour-bubble {
+            position: fixed;
+            z-index: 95;
+            max-width: 340px;
+            background: #1e293b;
+            border: 2px solid #f59e0b;
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            font-size: 12px;
+            line-height: 1.45;
+            display: none;
+        }
+        .label-tour-bubble.show { display: block; }
+        .label-tour-arrow {
+            position: fixed;
+            z-index: 94;
+            font-size: 24px;
+            line-height: 1;
+            color: #fbbf24;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+            pointer-events: none;
+            display: none;
+            animation: arrowBounce 0.9s infinite ease-in-out;
+        }
+        .label-tour-arrow.show { display: block; }
+        @keyframes arrowBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen p-2 md:p-4 font-sans text-gray-800">
@@ -143,6 +218,7 @@
             <div class="bg-white px-4 py-2.5 rounded-xl shadow-md border-t-4 border-red-600 flex flex-wrap justify-between items-center gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-base font-extrabold text-gray-800 tracking-wide shrink-0">Generateur</h1>
+                    <button type="button" id="btnHowItWorksLabels" class="btn-how-it-works shrink-0">✨ Comment ça marche ?</button>
                     <span id="badgeCount" class="text-[11px] bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full shrink-0">1 / 50 étiquette</span>
                     <div class="inline-flex items-center rounded-lg bg-gray-100 p-0.5 border-2 border-gray-300 shrink-0 gap-1">
                         <button type="button" id="btnFormatStockRayon" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-gray-800 text-white shadow-sm transition">🏷️ Stock Rayon</button>
@@ -285,10 +361,10 @@
                     <label class="flex items-center gap-1 text-[11px] text-gray-600 cursor-pointer"><input type="checkbox" id="chkAutoTrim" checked class="rounded text-red-600"><span>Plein cadre auto</span></label>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" id="btnOpenGlobalGallery" class="w-1/2 py-1.5 px-2 bg-white hover:bg-red-50 border border-red-300 rounded-md text-[11px] font-bold text-gray-800 flex items-center justify-between shadow-sm transition">
+                    <button type="button" id="btnOpenGlobalGallery" class="w-full py-1.5 px-2.5 bg-white hover:bg-red-50 border border-red-300 rounded-md text-[11px] font-bold text-gray-800 flex items-center justify-between shadow-sm transition">
                         <span id="globalGalleryLabel" class="truncate">🖼️ Les Prix Bas</span><span class="text-[10px] text-gray-500 ml-1">▼</span>
                     </button>
-                    <input type="file" id="inputLeftImage" accept=".jpeg,.jpg,.png,.pdf,.webp,.gif,.bmp,.svg,image/*,application/pdf" class="w-1/2 text-[10px] text-gray-600 file:mr-1 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
+                    <input type="file" id="inputLeftImage" accept=".jpeg,.jpg,.png,.pdf,.webp,.gif,.bmp,.svg,image/*,application/pdf" class="hidden">
                 </div>
             </div>
 
@@ -657,6 +733,16 @@
                 <iframe id="bannerGeneratorFrame" src="about:blank" title="Générateur de bannière 6m" class="w-full h-full border-0 bg-[#0f1117]"></iframe>
             </div>
         </div>
+    </div>
+
+    <div id="labelTourArrow" class="label-tour-arrow" aria-hidden="true">➔</div>
+    <div id="labelTourBubble" class="label-tour-bubble" role="dialog" aria-live="polite">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="labelTourStepBadge" class="bg-amber-400 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">Étape 1 / 4</span>
+            <button type="button" id="labelTourClose" class="text-slate-400 hover:text-white font-bold text-xs px-1">✕</button>
+        </div>
+        <p id="labelTourMessage" class="text-slate-100 font-medium mb-2.5"></p>
+        <div id="labelTourActions" class="flex flex-wrap items-center justify-end gap-1.5"></div>
     </div>
 
     <script>
@@ -3484,6 +3570,213 @@
                 await syncAllFromR2();
             }
         });
+
+        // ====================================================================
+        // GUIDE INTERACTIF "COMMENT ÇA MARCHE ?" (GÉNÉRATEUR D'ÉTIQUETTES)
+        // ====================================================================
+        let labelTourStep = 0;
+        let labelTourDateChoiceMade = false;
+
+        function getDepositPdfTarget() {
+            const hBtn = $('btnHeaderDepositPdf');
+            if (hBtn && !hBtn.classList.contains('hidden')) return hBtn;
+            const emptyLbl = document.querySelector('#postersContainer label[for="inputBlueLabel"]');
+            if (emptyLbl) return emptyLbl;
+            return $('inputBlueLabel');
+        }
+
+        function getLabelTourTarget(step) {
+            if (step === 1) return getDepositPdfTarget();
+            if (step === 2) return $('btnToggleDate');
+            if (step === 3) return $('btnOpenGlobalGallery');
+            if (step === 4) return $('btnPrintPdfA4');
+            return null;
+        }
+
+        function clearLabelTourHighlights() {
+            [$('btnHeaderDepositPdf'), $('btnToggleDate'), $('btnOpenGlobalGallery'), $('btnPrintPdfA4'), $('btnAddDraftToList')].forEach(el => {
+                if (el) el.classList.remove('label-tour-blink');
+            });
+            document.querySelectorAll('#postersContainer label[for="inputBlueLabel"]').forEach(el => {
+                el.classList.remove('label-tour-blink');
+            });
+        }
+
+        function positionLabelTourUi() {
+            const bubble = $('labelTourBubble'), arrow = $('labelTourArrow');
+            if (!bubble || !arrow) return;
+            if (labelTourStep === 0) {
+                bubble.classList.remove('show');
+                arrow.classList.remove('show');
+                return;
+            }
+            const target = getLabelTourTarget(labelTourStep);
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            const vw = window.innerWidth, vh = window.innerHeight, pad = 12;
+
+            bubble.classList.add('show');
+            arrow.classList.add('show');
+
+            const bRect = bubble.getBoundingClientRect();
+            let left, top, arrowChar = '➔', arrowLeft = 0, arrowTop = 0;
+
+            if (rect.left - pad - bRect.width > 16) {
+                left = rect.left - pad - bRect.width - 24;
+                top = rect.top + rect.height / 2 - bRect.height / 2;
+                arrowChar = '➔';
+                arrowLeft = rect.left - 26;
+                arrowTop = rect.top + rect.height / 2 - 12;
+            } else if (rect.right + pad + bRect.width < vw - 16) {
+                left = rect.right + pad + 24;
+                top = rect.top + rect.height / 2 - bRect.height / 2;
+                arrowChar = '⬅';
+                arrowLeft = rect.right + 6;
+                arrowTop = rect.top + rect.height / 2 - 12;
+            } else {
+                left = Math.max(12, Math.min(vw - bRect.width - 12, rect.left + rect.width / 2 - bRect.width / 2));
+                if (rect.bottom + pad + bRect.height < vh - 12) {
+                    top = rect.bottom + pad + 22;
+                    arrowChar = '⬆';
+                    arrowLeft = rect.left + rect.width / 2 - 12;
+                    arrowTop = rect.bottom + 4;
+                } else {
+                    top = Math.max(12, rect.top - pad - bRect.height - 22);
+                    arrowChar = '⬇';
+                    arrowLeft = rect.left + rect.width / 2 - 12;
+                    arrowTop = rect.top - 26;
+                }
+            }
+
+            top = Math.max(12, Math.min(vh - bRect.height - 12, top));
+            bubble.style.left = Math.round(left) + 'px';
+            bubble.style.top = Math.round(top) + 'px';
+            arrow.textContent = arrowChar;
+            arrow.style.left = Math.round(arrowLeft) + 'px';
+            arrow.style.top = Math.round(arrowTop) + 'px';
+        }
+
+        function setLabelTourStep(step) {
+            labelTourStep = step;
+            clearLabelTourHighlights();
+            const btn = $('btnHowItWorksLabels');
+            const bubble = $('labelTourBubble');
+            const arrow = $('labelTourArrow');
+            const badge = $('labelTourStepBadge');
+            const msg = $('labelTourMessage');
+            const actions = $('labelTourActions');
+
+            if (step === 0) {
+                if (bubble) bubble.classList.remove('show');
+                if (arrow) arrow.classList.remove('show');
+                if (btn) {
+                    btn.classList.remove('active-tour');
+                    btn.innerHTML = '✨ Comment ça marche ?';
+                }
+                return;
+            }
+
+            if (btn) {
+                btn.classList.add('active-tour');
+                btn.innerHTML = '✕ Fermer le guide';
+            }
+
+            actions.innerHTML = '';
+            const mkBtn = (txt, cls, fn) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = txt;
+                b.className = `text-[10px] font-extrabold px-2.5 py-1 rounded-md transition ${cls}`;
+                b.onclick = fn;
+                actions.appendChild(b);
+            };
+
+            if (step === 1) {
+                if (isPdfDepositWorkspaceMode === false) setWorkspaceMode(true);
+                badge.textContent = 'Étape 1 / 4 — Dépôt PDF';
+                msg.textContent = 'Déposez vos PDF ici (vous pouvez déposer plusieurs PDF d'un seul coup) pour générer vos étiquettes. Les prix barrés sont déjà pris en charge.';
+                mkBtn('Étiquettes générées →', 'bg-amber-400 text-slate-900 hover:bg-amber-300', () => setLabelTourStep(2));
+            } else if (step === 2) {
+                badge.textContent = 'Étape 2 / 4 — Date promo';
+                if (!labelTourDateChoiceMade) {
+                    msg.textContent = 'Vos étiquettes sont générées : la date s'applique à l'intégralité des étiquettes. Est-ce qu'une date de promotion est nécessaire pour l'ensemble de vos étiquettes ?';
+                    mkBtn('Oui, date nécessaire', 'bg-emerald-500 text-white hover:bg-emerald-600', () => {
+                        labelTourDateChoiceMade = true;
+                        if (!showDate && $('btnToggleDate')) $('btnToggleDate').click();
+                        setLabelTourStep(2);
+                    });
+                    mkBtn('Non, passer à l'image →', 'bg-slate-600 text-white hover:bg-slate-500', () => {
+                        labelTourDateChoiceMade = true;
+                        setLabelTourStep(3);
+                    });
+                } else {
+                    msg.textContent = 'Cliquez sur le bouton « Date masquée / Date affichée » pour afficher la date et choisir vos dates de début et fin pour l'intégralité des étiquettes, puis passez à l'image.';
+                    mkBtn('Suivant : Image →', 'bg-amber-400 text-slate-900 hover:bg-amber-300', () => setLabelTourStep(3));
+                }
+            } else if (step === 3) {
+                badge.textContent = 'Étape 3 / 4 — Choix image';
+                msg.textContent = 'Sélectionner ici votre image (vous pouvez aussi déposer votre image sur R2 depuis la fenêtre qui s'ouvre).';
+                mkBtn('Suivant : Imprimer →', 'bg-amber-400 text-slate-900 hover:bg-amber-300', () => setLabelTourStep(4));
+            } else if (step === 4) {
+                badge.textContent = 'Étape 4 / 4 — Impression';
+                msg.textContent = 'Vos étiquettes sont prêtes avec l'image et la date choisies. Cliquez sur « Imprimer » pour ouvrir le panneau de l'imprimante et gérer vos réglages.';
+                mkBtn('Terminer', 'bg-emerald-500 text-white hover:bg-emerald-600', () => setLabelTourStep(0));
+            }
+
+            const target = getLabelTourTarget(step);
+            if (target) {
+                target.classList.add('label-tour-blink');
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(positionLabelTourUi, 240);
+                positionLabelTourUi();
+            }
+        }
+
+        if ($('btnHowItWorksLabels')) {
+            $('btnHowItWorksLabels').onclick = () => {
+                if (labelTourStep > 0) setLabelTourStep(0);
+                else {
+                    labelTourDateChoiceMade = false;
+                    setLabelTourStep(1);
+                }
+            };
+        }
+        if ($('labelTourClose')) {
+            $('labelTourClose').onclick = () => setLabelTourStep(0);
+        }
+
+        const origBlueLabelOnChange = $('inputBlueLabel').onchange;
+        $('inputBlueLabel').onchange = async function(e) {
+            const hadFiles = Boolean(e.target?.files?.length);
+            if (origBlueLabelOnChange) await origBlueLabelOnChange.call(this, e);
+            if (hadFiles && labelTourStep === 1) {
+                labelTourDateChoiceMade = false;
+                setLabelTourStep(2);
+            }
+        };
+
+        if ($('btnOpenGlobalGallery')) {
+            const origGalleryClick = $('btnOpenGlobalGallery').onclick;
+            $('btnOpenGlobalGallery').onclick = function() {
+                if (origGalleryClick) origGalleryClick.call(this);
+                if (labelTourStep === 3) {
+                    setTimeout(() => setLabelTourStep(4), 120);
+                }
+            };
+        }
+
+        if ($('btnPrintPdfA4')) {
+            const origPrintClick = $('btnPrintPdfA4').onclick;
+            $('btnPrintPdfA4').onclick = function() {
+                if (origPrintClick) origPrintClick.call(this);
+                if (labelTourStep === 4) {
+                    setLabelTourStep(0);
+                }
+            };
+        }
+
+        window.addEventListener('resize', () => { if (labelTourStep > 0) positionLabelTourUi(); });
+        window.addEventListener('scroll', () => { if (labelTourStep > 0) positionLabelTourUi(); }, { passive: true });
 
         window.addEventListener('DOMContentLoaded', async () => {
             initDefaultPromoDatePickers();
