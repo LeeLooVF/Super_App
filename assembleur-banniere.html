@@ -146,9 +146,8 @@
   /* Prompt IA bar */
   .prompt-bar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
     margin-bottom: 14px;
     padding: 12px 14px;
@@ -162,8 +161,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    flex: 1;
-    min-width: 240px;
+    width: 100%;
   }
 
   .prompt-bar-left label {
@@ -191,6 +189,32 @@
   .btn-copy-prompt:hover:not(:disabled) {
     background: #059669;
     border-color: #059669;
+  }
+
+  .prompt-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .prompt-btns button {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .btn-copy-prompt-full {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .btn-copy-prompt-full:hover:not(:disabled) {
+    background: #4f46e5;
+    border-color: #4f46e5;
   }
 
   /* Dropzone */
@@ -765,6 +789,23 @@
     font-weight: 500;
   }
 
+  .tour-next-btn {
+    margin-top: 10px;
+    width: 100%;
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+
+  .tour-next-btn:hover {
+    background: #fbbf24;
+    border-color: #fbbf24;
+  }
+
   .toast {
     position: fixed;
     right: 20px;
@@ -828,8 +869,6 @@
       <p class="subtitle">Générez 3 images de 3 636 × 1 080 pixels via l'IA de votre choix, puis déposez-les ici pour créer votre bannière de 6 mètres prête à imprimer.</p>
     </div>
     <div class="header-right">
-      <div class="spec-badge" id="accountBadge">Compte : <strong>Invité</strong></div>
-      <div class="spec-badge" id="r2BannerStatusBadge">R2 : <strong>Prêt</strong></div>
       <button type="button" class="btn-tuto" id="btnTuto">✨ Comment ça marche ?</button>
       <div class="spec-badge" id="specBadge">
         PDF : <strong>5 999,84 × 594,00 mm</strong> • UserUnit <strong>1,18107</strong>
@@ -852,7 +891,10 @@
             <label for="themeInput">Thème :</label>
             <input type="text" id="themeInput" placeholder="Saisissez le thème (ex : Noël, Pâques, Halloween, Boulangerie…)">
           </div>
-          <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">📋 Copier le prompt IA</button>
+          <div class="prompt-btns" id="promptBtns">
+            <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">📋 Prompt IA (éco d'encre)</button>
+            <button type="button" class="btn-copy-prompt-full" id="btnCopyPromptFull">🎨 Prompt IA (sans éco d'encre)</button>
+          </div>
         </div>
 
         <div class="dropzone" id="dropzone">
@@ -1002,10 +1044,11 @@
 
 <div class="tour-bubble" id="tourBubble" role="dialog" aria-live="polite">
   <div class="tour-bubble-head">
-    <span class="tour-step-tag" id="tourStepTag">Étape 1 / 4</span>
+    <span class="tour-step-tag" id="tourStepTag">Étape 1 / 5</span>
     <button type="button" class="tour-close" id="tourClose" title="Fermer le tuto">✕</button>
   </div>
   <div class="tour-bubble-msg" id="tourBubbleMsg"></div>
+  <button type="button" class="tour-next-btn" id="tourNextBtn" style="display:none;">C'est bon, passer à l'export →</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1079,11 +1122,14 @@
   const toastEl = document.getElementById('toast');
   const btnTuto = document.getElementById('btnTuto');
   const btnCopyPrompt = document.getElementById('btnCopyPrompt');
+  const btnCopyPromptFull = document.getElementById('btnCopyPromptFull');
+  const promptBtns = document.getElementById('promptBtns');
   const themeInput = document.getElementById('themeInput');
   const tourBubble = document.getElementById('tourBubble');
   const tourStepTag = document.getElementById('tourStepTag');
   const tourBubbleMsg = document.getElementById('tourBubbleMsg');
   const tourClose = document.getElementById('tourClose');
+  const tourNextBtn = document.getElementById('tourNextBtn');
   const btnPrint = document.getElementById('btnPrint');
   const bannerPrintImg = document.getElementById('bannerPrintImg');
 
@@ -1844,11 +1890,8 @@
       await new Promise(r => setTimeout(r, 15));
 
       const pdfBlob = buildPdf16Bytes(spec, layout, uniqueImagesMap);
-      const baseDefaultName = buildDefaultExportName();
-      let fileName = (outNameInput.value || baseDefaultName).trim();
+      let fileName = (outNameInput.value || 'Banniere_594x6000.pdf').trim();
       if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
-      fileName = applyAccountSuffixToFileName(fileName);
-      outNameInput.value = fileName;
 
       const dlUrl = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
@@ -1859,18 +1902,10 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(dlUrl), 10000);
 
-      progressText.textContent = 'Enregistrement dans Bibliothèque / Bannières Traceuse 6m (R2)…';
-      const r2Saved = await saveBannerToR2Library(pdfBlob, fileName, spec, layout, uniqueImagesMap);
-
       progressFill.style.width = '100%';
       const sizeMb = (pdfBlob.size / (1024 * 1024)).toFixed(2).replace('.', ',');
-      if (r2Saved.ok) {
-        progressText.textContent = `Terminé ! ${fileName} (${sizeMb} Mo) • Enregistré sur R2 (Bannières Traceuse 6m)`;
-        showToast(`PDF exporté et enregistré sur R2 : ${fileName}`);
-      } else {
-        progressText.textContent = `PDF téléchargé (${sizeMb} Mo) • R2 : ${r2Saved.error || 'en attente'}`;
-        showToast(`PDF téléchargé (${sizeMb} Mo) — R2 : ${r2Saved.error || 'non envoyé'}`);
-      }
+      progressText.textContent = `Terminé ! ${fileName} (${sizeMb} Mo)`;
+      showToast(`PDF généré : ${fileName} (${sizeMb} Mo)`);
     } catch (err) {
       console.error(err);
       progressText.textContent = `Erreur : ${err.message}`;
@@ -1879,189 +1914,6 @@
       btnExport.disabled = items.length === 0;
     }
   }
-
-  // ============================================================================
-  // COMPTE CONNECTE (NOM + CODE MAGASIN) & DEPOT R2 (BANNIERES TRACEUSE 6M)
-  // ============================================================================
-  const R2_API_ENDPOINT = '/api';
-  const accountBadgeEl = document.getElementById('accountBadge');
-  const r2BannerStatusBadgeEl = document.getElementById('r2BannerStatusBadge');
-
-  function getConnectedAccountInfo() {
-    let fullName = '';
-    let storeCode = '';
-    try {
-      const params = new URLSearchParams(window.location.search || '');
-      if (params.get('fullName')) fullName = params.get('fullName').trim();
-      if (params.get('storeCode')) storeCode = params.get('storeCode').trim();
-    } catch (_) {}
-
-    const storagesToCheck = [];
-    try { if (window.sessionStorage) storagesToCheck.push(window.sessionStorage); } catch (_) {}
-    try { if (window.localStorage) storagesToCheck.push(window.localStorage); } catch (_) {}
-    try {
-      if (window.parent && window.parent !== window && window.parent.sessionStorage) {
-        storagesToCheck.push(window.parent.sessionStorage);
-      }
-    } catch (_) {}
-    try {
-      if (window.parent && window.parent !== window && window.parent.localStorage) {
-        storagesToCheck.push(window.parent.localStorage);
-      }
-    } catch (_) {}
-
-    for (const st of storagesToCheck) {
-      try {
-        const rawUser = st.getItem('superu_current_user');
-        if (rawUser) {
-          const parsed = JSON.parse(rawUser);
-          if (!fullName && parsed?.fullName) fullName = String(parsed.fullName).trim();
-          if (!storeCode && parsed?.storeCode) storeCode = String(parsed.storeCode).trim();
-        }
-        if (!storeCode) {
-          const lastStore = st.getItem('superu_last_store_code');
-          if (lastStore) storeCode = String(lastStore).trim();
-        }
-      } catch (_) {}
-    }
-
-    return {
-      fullName: fullName || 'Compte',
-      storeCode: storeCode || '',
-    };
-  }
-
-  function sanitizeToken(val) {
-    return String(val || '')
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[^a-zA-Z0-9_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  }
-
-  function getAccountSuffix() {
-    const acc = getConnectedAccountInfo();
-    const namePart = sanitizeToken(acc.fullName);
-    const storePart = sanitizeToken(acc.storeCode);
-    const parts = [namePart, storePart].filter(Boolean);
-    return parts.length ? parts.join('_') : 'Compte';
-  }
-
-  function buildDefaultExportName() {
-    const suffix = getAccountSuffix();
-    return `Banniere_SuperU_594x6000_${suffix}.pdf`;
-  }
-
-  function applyAccountSuffixToFileName(rawName) {
-    const suffix = getAccountSuffix();
-    const cleaned = String(rawName || 'Banniere_SuperU_594x6000.pdf').trim().replace(/\.pdf$/i, '');
-    const suffixEscaped = suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const withoutSuffix = cleaned.replace(new RegExp(`_${suffixEscaped}$`, 'i'), '').replace(/_Compte$/i, '');
-    return `${withoutSuffix || 'Banniere_SuperU_594x6000'}_${suffix}.pdf`;
-  }
-
-  function refreshAccountExportLabel() {
-    const acc = getConnectedAccountInfo();
-    if (accountBadgeEl) {
-      accountBadgeEl.innerHTML = acc.storeCode
-        ? `Compte : <strong>${escapeHtml(acc.fullName)} (${escapeHtml(acc.storeCode)})</strong>`
-        : `Compte : <strong>${escapeHtml(acc.fullName)}</strong>`;
-    }
-    const cur = (outNameInput.value || '').trim();
-    if (!cur || cur === 'Banniere_SuperU_594x6000.pdf' || cur.startsWith('Banniere_SuperU_594x6000_')) {
-      outNameInput.value = buildDefaultExportName();
-    }
-  }
-
-  function blobToDataUrl(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('Lecture du fichier PDF impossible'));
-      reader.readAsDataURL(blob);
-    });
-  }
-
-  async function buildBannerPreviewDataUrl(spec, layout, uniqueImagesMap) {
-    try {
-      const canvas = await buildAssembledBannerCanvas(spec, layout, 1200);
-      return canvas.toDataURL('image/webp', 0.80);
-    } catch (_) {
-      return '';
-    }
-  }
-
-  async function saveBannerToR2Library(pdfBlob, fileName, spec, layout, uniqueImagesMap) {
-    if (r2BannerStatusBadgeEl) r2BannerStatusBadgeEl.innerHTML = 'R2 : <strong>Envoi…</strong>';
-    const acc = getConnectedAccountInfo();
-    const labelBase = fileName.replace(/\.pdf$/i, '');
-    const label = acc.storeCode ? `${labelBase} [${acc.storeCode}]` : labelBase;
-
-    try {
-      const pdfDataUrl = await blobToDataUrl(pdfBlob);
-      const previewDataUrl = await buildBannerPreviewDataUrl(spec, layout, uniqueImagesMap);
-
-      // Si ouvert dans la fenêtre principale, délègue à l'upload R2 de l'app principale
-      if (window.parent && window.parent !== window && typeof window.parent.uploadToR2OrLocal === 'function') {
-        const res = await window.parent.uploadToR2OrLocal('ready_banners', label, fileName, 'BANNER', pdfDataUrl, previewDataUrl, 'Général');
-        if (res?.ok) {
-          if (r2BannerStatusBadgeEl) r2BannerStatusBadgeEl.innerHTML = 'R2 : <strong>Enregistré ✓</strong>';
-          return { ok: true };
-        }
-      }
-
-      // Envoi direct vers /api en dossier ready_banners (Bibliothèque / Bannières Traceuse 6m)
-      const resp = await fetch(R2_API_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          folder: 'ready_banners',
-          subFolder: 'Général',
-          label,
-          fileName,
-          fileType: 'BANNER',
-          dataUrl: pdfDataUrl,
-          previewDataUrl: previewDataUrl || pdfDataUrl,
-          uploadedBy: acc.fullName,
-          storeCode: acc.storeCode,
-        }),
-      });
-      const rawTxt = await resp.text();
-      let json = null;
-      try { json = JSON.parse(rawTxt); } catch (_) {}
-      if (resp.ok && json?.ok) {
-        if (r2BannerStatusBadgeEl) r2BannerStatusBadgeEl.innerHTML = 'R2 : <strong>Enregistré ✓</strong>';
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: 'SUPERU_BANNER_UPLOADED', fileName, label, folder: 'ready_banners' }, '*');
-          }
-        } catch (_) {}
-        return { ok: true };
-      }
-      const errMsg = json?.error || `HTTP ${resp.status}`;
-      if (r2BannerStatusBadgeEl) r2BannerStatusBadgeEl.innerHTML = `R2 : <strong>${escapeHtml(errMsg)}</strong>`;
-      return { ok: false, error: errMsg };
-    } catch (err) {
-      const msg = err?.message || 'Erreur réseau R2';
-      if (r2BannerStatusBadgeEl) r2BannerStatusBadgeEl.innerHTML = `R2 : <strong>${escapeHtml(msg)}</strong>`;
-      return { ok: false, error: msg };
-    }
-  }
-
-  window.addEventListener('message', ev => {
-    if (ev?.data?.type === 'SUPERU_SET_ACCOUNT') {
-      try {
-        if (ev.data.user) {
-          sessionStorage.setItem('superu_current_user', JSON.stringify(ev.data.user));
-          localStorage.setItem('superu_current_user', JSON.stringify(ev.data.user));
-          if (ev.data.user.storeCode) localStorage.setItem('superu_last_store_code', ev.data.user.storeCode);
-        }
-      } catch (_) {}
-      refreshAccountExportLabel();
-    }
-  });
-
-  refreshAccountExportLabel();
 
   // ============================================================================
   // EVENEMENTS
@@ -2115,16 +1967,19 @@
   // ============================================================================
   let tourStep = 0;
 
-  function buildAiPrompt() {
+  function buildAiPrompt(ecoInk = true) {
     const rawTheme = (themeInput.value || '').trim();
     const themeStr = rawTheme
       ? rawTheme
       : '(METTRE LE THÈME ICI, ex : Noël / Pâques / Halloween / Boulangerie)';
+    const styleLine = ecoInk
+      ? `- Style : illustration festive, propre et lisible de loin, avec beaucoup de blanc pour consommer peu d'encre, incluant le logo "SUPER U".\n`
+      : `- Style : illustration festive, riche en couleurs et détaillée, décor complet de fond en comble (sans restriction d'encre ni fond blanc imposé), propre et lisible de loin, incluant le logo "SUPER U".\n`;
     return (
       `Génère-moi une série de 3 images panoramiques qui se suivent de gauche à droite pour former une bannière continue de 6 mètres pour mon magasin SUPER U.\n` +
       `- Thème : ${themeStr}\n` +
       `- Dimensions de chaque image : 3636 x 1080 pixels (format très large)\n` +
-      `- Style : illustration festive, propre et lisible de loin, avec beaucoup de blanc pour consommer peu d'encre, incluant le logo "SUPER U".\n` +
+      styleLine +
       `- Raccord : les 3 images doivent se prolonger sans coupure ni décalage (le bord droit de l'image 1 continue sur le bord gauche de l'image 2, puis idem vers l'image 3).\n` +
       `Commence par générer l'image 1/3, puis attends mon "OK" pour générer la 2/3 et la 3/3.`
     );
@@ -2132,14 +1987,15 @@
 
   function getTourTarget(step) {
     if (step === 1) return themeInput;
-    if (step === 2) return btnCopyPrompt;
+    if (step === 2) return promptBtns;
     if (step === 3) return btnPick;
-    if (step === 4) return btnExport;
+    if (step === 4) return listCard;
+    if (step === 5) return btnExport;
     return null;
   }
 
   function clearTourHighlights() {
-    [themeInput, btnCopyPrompt, btnPick, btnExport].forEach(el => el.classList.remove('tour-blink'));
+    [themeInput, btnCopyPrompt, btnCopyPromptFull, btnPick, listCard, btnExport].forEach(el => el.classList.remove('tour-blink'));
   }
 
   function positionTourBubble() {
@@ -2158,7 +2014,10 @@
     const vh = window.innerHeight;
 
     let top, left;
-    if (rect.right + pad + bRect.width < vw - 10) {
+    if (tourStep === 2) {
+      left = Math.max(10, Math.min(vw - bRect.width - 10, rect.left + rect.width / 2 - bRect.width / 2));
+      top = rect.bottom + pad;
+    } else if (rect.right + pad + bRect.width < vw - 10) {
       left = rect.right + pad;
       top = rect.top + rect.height / 2 - bRect.height / 2;
     } else if (rect.left - pad - bRect.width > 10) {
@@ -2189,22 +2048,32 @@
     btnTuto.textContent = '✕ Fermer le tuto';
 
     const target = getTourTarget(step);
+    tourNextBtn.style.display = 'none';
     if (step === 1) {
-      tourStepTag.textContent = 'Étape 1 / 4';
+      tourStepTag.textContent = 'Étape 1 / 5';
       tourBubbleMsg.textContent = 'Saisis d\'abord le thème de ta bannière ici.';
     } else if (step === 2) {
-      tourStepTag.textContent = 'Étape 2 / 4';
-      tourBubbleMsg.textContent = 'Copie le texte et génère tes 3 images avec n\'importe quelle IA.';
+      tourStepTag.textContent = 'Étape 2 / 5';
+      tourBubbleMsg.textContent = 'Copie le texte (éco d\'encre ou sans éco d\'encre) et génère tes 3 images avec n\'importe quelle IA.';
     } else if (step === 3) {
-      tourStepTag.textContent = 'Étape 3 / 4';
+      tourStepTag.textContent = 'Étape 3 / 5';
       tourBubbleMsg.textContent = 'Maintenant, dépose tes 3 images ici.';
     } else if (step === 4) {
-      tourStepTag.textContent = 'Étape 4 / 4';
+      tourStepTag.textContent = 'Étape 4 / 5';
+      tourBubbleMsg.textContent = 'Si vos images ne sont pas dans le bon ordre, vous pouvez les déplacer de gauche à droite avec la souris dans l\'onglet « Ordre des images ».';
+      tourNextBtn.style.display = 'block';
+    } else if (step === 5) {
+      tourStepTag.textContent = 'Étape 5 / 5';
       tourBubbleMsg.textContent = 'Ton fichier est terminé ! Exporte ton PDF.';
     }
 
     if (target) {
-      target.classList.add('tour-blink');
+      if (step === 2) {
+        btnCopyPrompt.classList.add('tour-blink');
+        btnCopyPromptFull.classList.add('tour-blink');
+      } else {
+        target.classList.add('tour-blink');
+      }
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setTimeout(positionTourBubble, 260);
       positionTourBubble();
@@ -2227,13 +2096,14 @@
     }
   });
 
-  btnCopyPrompt.addEventListener('click', () => {
-    const text = buildAiPrompt();
+  function copyAiPrompt(ecoInk) {
+    const text = buildAiPrompt(ecoInk);
+    const label = ecoInk ? 'éco d\'encre' : 'sans éco d\'encre';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
-        showToast('Prompt IA copié ! Colle-le dans ton IA pour générer les 3 images.');
+        showToast(`Prompt IA (${label}) copié ! Colle-le dans ton IA pour générer les 3 images.`);
       }).catch(() => {
-        showToast('Prompt prêt !');
+        showToast(`Prompt IA (${label}) prêt !`);
       });
     } else {
       const ta = document.createElement('textarea');
@@ -2242,17 +2112,26 @@
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      showToast('Prompt IA copié !');
+      showToast(`Prompt IA (${label}) copié !`);
     }
 
     if (tourStep === 1 || tourStep === 2) {
       const layout = computeLayout(getPdfSpec());
       setTourStep(layout.tileCount >= TARGET_SLOTS ? 4 : 3);
     }
+  }
+
+  btnCopyPrompt.addEventListener('click', () => copyAiPrompt(true));
+  btnCopyPromptFull.addEventListener('click', () => copyAiPrompt(false));
+
+  tourNextBtn.addEventListener('click', () => {
+    if (tourStep === 4) {
+      setTourStep(5);
+    }
   });
 
   btnExport.addEventListener('click', () => {
-    if (tourStep === 4) {
+    if (tourStep === 5) {
       setTourStep(0);
     }
   });
