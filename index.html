@@ -768,9 +768,9 @@
                 <button type="button" id="btnCloseWelcomeIntroX" class="text-gray-400 hover:text-red-600 font-bold text-lg px-1">✕</button>
             </div>
             <div class="space-y-2">
-                <h3 class="text-lg font-extrabold text-gray-900">Vous êtes perdu ?</h3>
+                <h3 class="text-lg font-extrabold text-gray-900">Guide interactif disponible</h3>
                 <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                    N'hésitez pas ! Un nouveau bouton <strong class="text-amber-700">« ✨ Comment ça marche ? »</strong> est disponible en haut à gauche pour vous guider étape par étape sur tout le générateur.
+                    Un nouveau bouton <strong class="text-amber-700">« ✨ Comment ça marche ? »</strong> est disponible en haut à gauche pour vous guider étape par étape dans la prise en main du générateur.
                 </p>
             </div>
             <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-200 cursor-pointer select-none">
@@ -2540,7 +2540,11 @@
                 $('globalGalleryLabel').textContent = `🖼️ ${label}`;
                 $('visualGalleryModal').classList.add('hidden');
                 tr.onload = RefreshActiveView; setTimeout(RefreshActiveView, 60);
-                if (typeof labelTourStep !== 'undefined' && labelTourStep === 5) { labelTourGalleryOpen = false; setTimeout(() => setLabelTourStep(6), 180); }
+                if (typeof labelTourStep !== 'undefined') {
+                    if (labelTourStep === 5) { labelTourGalleryOpen = false; setTimeout(() => setLabelTourStep(6), 180); }
+                    else if (labelTourStep === 13) { labelTourGalleryOpen = false; setTimeout(() => setLabelTourStep(14), 180); }
+                    else if (labelTourStep === 15) { labelTourGalleryOpen = false; setTimeout(() => setLabelTourStep(16), 180); }
+                }
             };
             img.src = dUrl;
         }
@@ -2559,16 +2563,16 @@
             syncAllFromR2();
             buildVisualGallery('');
             $('visualGalleryModal').classList.remove('hidden');
-            if (typeof labelTourStep !== 'undefined' && labelTourStep === 5) {
+            if (typeof labelTourStep !== 'undefined' && (labelTourStep === 5 || labelTourStep === 13 || labelTourStep === 15)) {
                 labelTourGalleryOpen = true;
-                setTimeout(() => setLabelTourStep(5), 120);
+                setTimeout(() => setLabelTourStep(labelTourStep), 120);
             }
         };
         $('btnCloseGalleryModal').onclick = $('btnCancelGalleryModal').onclick = () => {
             $('visualGalleryModal').classList.add('hidden');
-            if (typeof labelTourStep !== 'undefined' && labelTourStep === 5 && labelTourGalleryOpen) {
+            if (typeof labelTourStep !== 'undefined' && labelTourGalleryOpen && (labelTourStep === 5 || labelTourStep === 13 || labelTourStep === 15)) {
                 labelTourGalleryOpen = false;
-                setTimeout(() => setLabelTourStep(5), 120);
+                setTimeout(() => setLabelTourStep(labelTourStep), 120);
             }
         };
         $('inputSearchGallery').oninput = function() { buildVisualGallery(this.value); };
@@ -3169,17 +3173,18 @@
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, 1188, 840);
 
+                const bannerH = 225;
                 if (refBg?.complete && refBg.naturalWidth > 0) {
-                    ctx.save(); ctx.beginPath(); ctx.rect(0, 210, 1188, 630); ctx.clip();
-                    const s = Math.max(1188 / refBg.width, 630 / refBg.height);
-                    ctx.drawImage(refBg, (1188 - refBg.width * s) / 2, 210 + (630 - refBg.height * s) / 2, refBg.width * s, refBg.height * s);
+                    ctx.save(); ctx.beginPath(); ctx.rect(0, bannerH, 1188, 840 - bannerH); ctx.clip();
+                    const s = Math.max(1188 / refBg.width, (840 - bannerH) / refBg.height);
+                    ctx.drawImage(refBg, (1188 - refBg.width * s) / 2, bannerH + ((840 - bannerH) - refBg.height * s) / 2, refBg.width * s, refBg.height * s);
                     ctx.restore();
                 }
-                ctx.fillStyle = '#EE1C25'; ctx.fillRect(0, 0, 1188, 210);
+                ctx.fillStyle = '#EE1C25'; ctx.fillRect(0, 0, 1188, bannerH);
                 if (activeImg?.complete && activeImg.naturalWidth > 0) {
-                    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1188, 210); ctx.clip();
-                    const s = Math.max(1188 / activeImg.width, 210 / activeImg.height);
-                    ctx.drawImage(activeImg, (1188 - activeImg.width * s) / 2, (210 - activeImg.height * s) / 2, activeImg.width * s, activeImg.height * s);
+                    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1188, bannerH); ctx.clip();
+                    const s = Math.max(1188 / activeImg.width, bannerH / activeImg.height);
+                    ctx.drawImage(activeImg, (1188 - activeImg.width * s) / 2, (bannerH - activeImg.height * s) / 2, activeImg.width * s, activeImg.height * s);
                     ctx.restore();
                 }
 
@@ -3188,61 +3193,70 @@
                     const dateBannerLines = dRaw.split('|').map(s => s.trim()).filter(Boolean);
                     const boxH = dateBannerLines.length > 1 ? 52 : 36;
                     ctx.fillStyle = dCol === '#FFFFFF' ? '#111827' : '#FFFFFF';
-                    ctx.fillRect(0, 210, 1188, boxH);
+                    ctx.fillRect(0, bannerH, 1188, boxH);
                     ctx.fillStyle = dCol;
                     ctx.font = `800 19px ${FONT_SANS}`;
                     ctx.textAlign = 'center';
                     dateBannerLines.forEach((l, i) => {
-                        ctx.fillText(l, 594, 235 + i * 22);
+                        ctx.fillText(l, 594, bannerH + 25 + i * 22);
                     });
                 }
 
-                const topShift = (isDShown && dRaw) ? 36 : 0;
+                const topShift = (isDShown && dRaw) ? 38 : 0;
 
+                // MOITIÉ GAUCHE : Gros titre produit noir multi-lignes avec beaucoup d'espace
+                const titleMaxW = isMech ? 500 : 540;
+                ctx.fillStyle = '#000000';
+                drawFittedProductTitle(ctx, item.productName, 44, 315 + topShift, titleMaxW, 710, 62, 26, 'left');
+
+                // MOITIÉ DROITE : Prix + rond/macaron promotion
                 if (isMech) {
                     if (pr.isDualMultiProduct) {
                         const col = isCarteU ? '#008585' : '#EE1C25', v = pr.multiVariant || 'AU CHOIX';
-                        const cX = 340;
-                        drawFormattedPrice(ctx, pr.firstPrice, cX, 300 + topShift, false, 620, 0.85, false, '#1F2937');
-                        drawOrdinalLabelLine(ctx, 'LE 1ER PRODUIT', cX, 326 + topShift, 17, '#1F2937');
-                        drawOrdinalLabelLine(ctx, v, cX, 346 + topShift, 17, '#1F2937');
-                        ctx.fillStyle = col; ctx.font = `900 19px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText('SOIT', cX, 376 + topShift);
-                        drawFormattedPrice(ctx, pr.secondPrice, cX, 466 + topShift, false, 620, 0.98, isCarteU, col);
-                        drawOrdinalLabelLine(ctx, 'LE 2ÈME PRODUIT', cX, 494 + topShift, 17, col);
-                        drawOrdinalLabelLine(ctx, v, cX, 514 + topShift, 17, col);
-                        ctx.fillStyle = '#000000'; ctx.font = `600 17px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, cX, 540 + topShift);
-                        if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 16px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, cX, 562 + topShift); }
+                        const cX = 715;
+                        drawFormattedPrice(ctx, pr.firstPrice, cX, 335 + topShift, false, 855, 0.78, false, '#1F2937');
+                        drawOrdinalLabelLine(ctx, 'LE 1ER PRODUIT', cX, 360 + topShift, 16, '#1F2937');
+                        drawOrdinalLabelLine(ctx, v, cX, 380 + topShift, 16, '#1F2937');
+                        ctx.fillStyle = col; ctx.font = `900 18px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText('SOIT', cX, 410 + topShift);
+                        drawFormattedPrice(ctx, pr.secondPrice, cX, 495 + topShift, false, 855, 0.90, isCarteU, col);
+                        drawOrdinalLabelLine(ctx, 'LE 2ÈME PRODUIT', cX, 522 + topShift, 16, col);
+                        drawOrdinalLabelLine(ctx, v, cX, 542 + topShift, 16, col);
+                        ctx.fillStyle = '#000000'; ctx.font = `600 16px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, cX, 568 + topShift);
+                        if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 15px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, cX, 590 + topShift); }
                     } else {
+                        const priceCx = 715;
                         if (pr.hasCrossedPrice) {
-                            drawFormattedPrice(ctx, pr.crossedPrice, 375, 342 + topShift, true, 635, 1.25, false);
-                            drawFormattedPrice(ctx, pr.mainPrice, 355, 488 + topShift, false, 635, 1.32, isCarteU);
+                            drawFormattedPrice(ctx, pr.crossedPrice, priceCx + 10, 368 + topShift, true, 855, 1.05, false);
+                            drawFormattedPrice(ctx, pr.mainPrice, priceCx, 492 + topShift, false, 855, 1.12, isCarteU);
                         } else {
-                            drawFormattedPrice(ctx, pr.mainPrice, 355, 445 + topShift, false, 635, 1.38, isCarteU);
+                            drawFormattedPrice(ctx, pr.mainPrice, priceCx, 456 + topShift, false, 855, 1.18, isCarteU);
                         }
                         ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
-                        const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 355, (pr.hasCrossedPrice ? 526 : 492) + topShift, 520, 21, 12);
-                        ctx.fillStyle = '#000000'; ctx.font = `600 20px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 355, (pr.hasCrossedPrice ? 554 : 522) + topShift + extraY);
-                        if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 18px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 355, (pr.hasCrossedPrice ? 579 : 548) + topShift + extraY); }
+                        const mentionBaseY = (pr.hasCrossedPrice ? 528 : 498) + topShift;
+                        const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, priceCx, mentionBaseY, 290, 18, 11);
+                        ctx.fillStyle = '#000000'; ctx.font = `600 18px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, priceCx, mentionBaseY + 26 + extraY);
+                        if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 17px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, priceCx, mentionBaseY + 50 + extraY); }
                     }
-                    await drawPromoCircle(ctx, 865, 412 + topShift, 145, discIn, discTxt, true, presetK, item.oldPrice, snap?.promoBadgeShape || promoBadgeShape, snap?.promoBadgeColor || promoBadgeColor, snap ? Boolean(snap.promoBadgeCustomColor) : promoBadgeCustomColor);
+                    await drawPromoCircle(ctx, 1008, 455 + topShift, 132, discIn, discTxt, true, presetK, item.oldPrice, snap?.promoBadgeShape || promoBadgeShape, snap?.promoBadgeColor || promoBadgeColor, snap ? Boolean(snap.promoBadgeCustomColor) : promoBadgeCustomColor);
                 } else {
+                    const priceCx = 875;
                     if (pr.hasCrossedPrice) {
-                        drawFormattedPrice(ctx, pr.crossedPrice, 610, 342 + topShift, true, 1080, 1.28, false);
-                        drawFormattedPrice(ctx, pr.mainPrice, 594, 488 + topShift, false, 1080, 1.48, isCarteU);
+                        drawFormattedPrice(ctx, pr.crossedPrice, priceCx + 12, 378 + topShift, true, 1135, 1.30, false);
+                        drawFormattedPrice(ctx, pr.mainPrice, priceCx, 526 + topShift, false, 1135, 1.48, isCarteU);
                     } else {
-                        drawFormattedPrice(ctx, pr.mainPrice, 594, 445 + topShift, false, 1080, 1.56, isCarteU);
+                        drawFormattedPrice(ctx, pr.mainPrice, priceCx, 488 + topShift, false, 1135, 1.56, isCarteU);
                     }
                     ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
-                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 594, (pr.hasCrossedPrice ? 526 : 492) + topShift, 980, 23, 13);
-                    ctx.fillStyle = '#000000'; ctx.font = `600 21px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 594, (pr.hasCrossedPrice ? 556 : 524) + topShift + extraY);
-                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 19px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 594, (pr.hasCrossedPrice ? 582 : 552) + topShift + extraY); }
+                    const mentionBaseY = (pr.hasCrossedPrice ? 566 : 534) + topShift;
+                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, priceCx, mentionBaseY, 480, 22, 12);
+                    ctx.fillStyle = '#000000'; ctx.font = `600 20px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, priceCx, mentionBaseY + 28 + extraY);
+                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 19px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, priceCx, mentionBaseY + 54 + extraY); }
                 }
 
-                const titleStartY = (isDShown && dRaw) ? 652 : 632;
-                ctx.fillStyle = '#000000'; drawFittedProductTitle(ctx, item.productName, 54, titleStartY, 1080, 745, 52, 24, 'left');
-                if (dispAlc) drawAlcohol18Banner(ctx, 40, 760, 0.96);
-                if (isDShown && dRaw.includes('*')) { ctx.fillStyle = '#000000'; ctx.font = `500 14px ${FONT_SANS}`; ctx.textAlign = 'left'; ctx.fillText("* Selon jour d'ouverture de votre magasin", 42, 824); }
-                if (item.gencode) drawVisualBarcode(ctx, item.gencode, dispAlc ? 895 : 855, dispAlc ? 765 : 816, dispAlc ? 245 : 285, dispAlc ? 40 : 48);
+                // Pied de page au ras du bas
+                if (dispAlc) drawAlcohol18Banner(ctx, 40, 774, 0.90);
+                if (isDShown && dRaw.includes('*')) { ctx.fillStyle = '#000000'; ctx.font = `500 14px ${FONT_SANS}`; ctx.textAlign = 'left'; ctx.fillText("* Selon jour d'ouverture de votre magasin", 42, 832); }
+                if (item.gencode) drawVisualBarcode(ctx, item.gencode, 875, 816, 270, 44);
                 return;
             }
 
@@ -3340,39 +3354,40 @@
                     drawMultiProductDualPriceBlock(ctx, pr, 540, false, isCarteU, item, showCont);
                 } else {
                     if (pr.hasCrossedPrice) {
-                        drawFormattedPrice(ctx, pr.crossedPrice, 565, 162, true, 656, 1.0, false);
-                        drawFormattedPrice(ctx, pr.mainPrice, 550, 264, false, 656, 1.0, isCarteU);
+                        drawFormattedPrice(ctx, pr.crossedPrice, 565, 138, true, 656, 1.0, false);
+                        drawFormattedPrice(ctx, pr.mainPrice, 550, 238, false, 656, 1.0, isCarteU);
                     } else {
-                        drawFormattedPrice(ctx, pr.mainPrice, 550, 232, false, 656, 1.0, isCarteU);
+                        drawFormattedPrice(ctx, pr.mainPrice, 550, 214, false, 656, 1.0, isCarteU);
                     }
                     ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
-                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 555, 294, 268, 15, 10);
-                    ctx.fillStyle = '#000000'; ctx.font = `600 15px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 555, 314 + extraY);
-                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 14px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 555, 334 + extraY); }
+                    const mentionY = pr.hasCrossedPrice ? 264 : 246;
+                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 555, mentionY, 268, 14.5, 10);
+                    ctx.fillStyle = '#000000'; ctx.font = `600 14.5px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 555, mentionY + 19 + extraY);
+                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 13.5px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 555, mentionY + 37 + extraY); }
                 }
-                await drawPromoCircle(ctx, 782, 185, 114, discIn, discTxt, false, presetK, item.oldPrice, snap?.promoBadgeShape || promoBadgeShape, snap?.promoBadgeColor || promoBadgeColor, snap ? Boolean(snap.promoBadgeCustomColor) : promoBadgeCustomColor);
+                await drawPromoCircle(ctx, 782, 180, 114, discIn, discTxt, false, presetK, item.oldPrice, snap?.promoBadgeShape || promoBadgeShape, snap?.promoBadgeColor || promoBadgeColor, snap ? Boolean(snap.promoBadgeCustomColor) : promoBadgeCustomColor);
             } else {
                 if (pr.hasCrossedPrice) {
-                    drawFormattedPrice(ctx, pr.crossedPrice, 580, 162, true, 715, 1.0, false);
-                    drawFormattedPrice(ctx, pr.mainPrice, 565, 264, false, 715, 1.0, isCarteU);
+                    drawFormattedPrice(ctx, pr.crossedPrice, 580, 138, true, 715, 1.0, false);
+                    drawFormattedPrice(ctx, pr.mainPrice, 565, 238, false, 715, 1.0, isCarteU);
                     ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
-                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 565, 294, 300, 15, 10);
-                    ctx.fillStyle = '#000000'; ctx.font = `600 15px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 565, 314 + extraY);
-                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 14px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 565, 334 + extraY); }
+                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 565, 264, 300, 14.5, 10);
+                    ctx.fillStyle = '#000000'; ctx.font = `600 14.5px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 565, 283 + extraY);
+                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 13.5px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 565, 301 + extraY); }
                 } else {
-                    drawFormattedPrice(ctx, pr.mainPrice, 565, 230, false, 715, 1.0, isCarteU);
+                    drawFormattedPrice(ctx, pr.mainPrice, 565, 214, false, 715, 1.0, isCarteU);
                     ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
-                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 565, 265, 300, 16, 10);
-                    ctx.fillStyle = '#000000'; ctx.font = `600 16px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 565, 287 + extraY);
-                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 15px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 565, 309 + extraY); }
+                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 565, 246, 300, 15.5, 10);
+                    ctx.fillStyle = '#000000'; ctx.font = `600 15.5px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 565, 267 + extraY);
+                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 14.5px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 565, 287 + extraY); }
                 }
             }
             const tX = isMech ? 912 : 740;
             ctx.fillStyle = '#000000'; drawFittedProductTitle(ctx, item.productName, tX, 68, 1180 - tX, 315, 34, 17, 'left');
-            if (dispAlc) drawAlcohol18Banner(ctx, 422, 348, 0.72);
+            if (dispAlc) drawAlcohol18Banner(ctx, 422, 383, 0.66);
             if (isDShown && dRaw) {
                 const singleLineDate = dRaw.replace(/\s*\|\s*/g, ' ').trim();
-                let dFs = 14;
+                let dFs = dispAlc ? 12.5 : 14;
                 while (dFs > 9) {
                     ctx.font = `400 ${dFs}px ${FONT_SANS}`;
                     if (ctx.measureText(singleLineDate).width <= 485) break;
@@ -3381,7 +3396,7 @@
                 ctx.fillStyle = dCol;
                 ctx.font = `400 ${dFs}px ${FONT_SANS}`;
                 ctx.textAlign = 'left';
-                ctx.fillText(singleLineDate, 422, dispAlc ? 404 : 398);
+                ctx.fillText(singleLineDate, 422, dispAlc ? 376 : 404);
             }
             if (item.gencode) drawVisualBarcode(ctx, item.gencode, 922, 398, 250, 42);
             ctx.strokeStyle = '#000000'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 418); ctx.lineTo(1200, 418); ctx.stroke();
@@ -3774,7 +3789,7 @@
         let labelTourStep = 0;
         let labelTourDateSubStep = "ask"; // "ask" | "toggle" | "pick"
         let labelTourGalleryOpen = false;
-        const LABEL_TOUR_TOTAL = 12;
+        const LABEL_TOUR_TOTAL = 17;
 
         function getDepositPdfTarget() {
             const hBtn = $("btnHeaderDepositPdf");
@@ -3793,7 +3808,7 @@
         }
 
         function getRecommendedImageDimsText() {
-            if (isA4LandscapeMode) return "1188 × 210 px (bandeau horizontal A4 Paysage)";
+            if (isA4LandscapeMode) return "1188 × 225 px (bandeau horizontal A4 Paysage)";
             if (isA4PortraitMode) return "840 × 235 px (bandeau horizontal A4 Portrait)";
             return "412 × 420 px (format carré Stock Rayon)";
         }
@@ -3813,7 +3828,12 @@
             if (step === 9) return $("mentionSousPrixCard");
             if (step === 10) return $("btnToggleAlcohol18");
             if (step === 11) return getIndividualToolsTarget();
-            if (step === 12) return $("btnPrintPdfA4");
+            if (step === 12) return $("btnFormatA4Portrait");
+            if (step === 13) return labelTourGalleryOpen ? $("btnUploadVisualR2Label") : $("btnOpenGlobalGallery");
+            if (step === 14) return $("btnFormatA4Landscape");
+            if (step === 15) return labelTourGalleryOpen ? $("btnUploadVisualR2Label") : $("btnOpenGlobalGallery");
+            if (step === 16) return $("btnFormatStockRayon");
+            if (step === 17) return $("btnPrintPdfA4");
             return null;
         }
 
@@ -3837,7 +3857,7 @@
             const sRect = sec.getBoundingClientRect();
             const vw = window.innerWidth, vh = window.innerHeight;
             let left = mRect.left - sRect.width - 18;
-            if (left < 12) left = Math.max(12, Math.min(vw - sRect.width - 12, mRect.left));
+            left = Math.max(12, Math.min(vw - sRect.width - 12, left));
             let top = mRect.top + mRect.height / 2 - sRect.height / 2;
             top = Math.max(12, Math.min(vh - sRect.height - 12, top));
             sec.style.left = Math.round(left) + "px";
@@ -3864,9 +3884,8 @@
             const bRect = bubble.getBoundingClientRect();
             let left, top, arrowChar = "➔", arrowLeft = 0, arrowTop = 0;
 
-            if (labelTourStep === 5 && labelTourGalleryOpen) {
-                // Place la bulle sous le bouton "Déposer sur R2" pour ne pas couvrir le haut de la modale
-                left = Math.max(12, Math.min(vw - bRect.width - 12, rect.right - bRect.width));
+            if ((labelTourStep === 5 || labelTourStep === 13 || labelTourStep === 15) && labelTourGalleryOpen) {
+                left = rect.right - bRect.width;
                 top = rect.bottom + 26;
                 arrowChar = "⬆";
                 arrowLeft = rect.left + rect.width / 2 - 12;
@@ -3884,21 +3903,25 @@
                 arrowLeft = rect.right + 6;
                 arrowTop = rect.top + rect.height / 2 - 13;
             } else {
-                left = Math.max(12, Math.min(vw - bRect.width - 12, rect.left + rect.width / 2 - bRect.width / 2));
+                left = rect.left + rect.width / 2 - bRect.width / 2;
                 if (rect.bottom + pad + bRect.height < vh - 12) {
                     top = rect.bottom + pad + 24;
                     arrowChar = "⬆";
                     arrowLeft = rect.left + rect.width / 2 - 12;
                     arrowTop = rect.bottom + 4;
                 } else {
-                    top = Math.max(12, rect.top - pad - bRect.height - 24);
+                    top = rect.top - pad - bRect.height - 24;
                     arrowChar = "⬇";
                     arrowLeft = rect.left + rect.width / 2 - 12;
                     arrowTop = rect.top - 28;
                 }
             }
 
+            left = Math.max(12, Math.min(vw - bRect.width - 12, left));
             top = Math.max(12, Math.min(vh - bRect.height - 12, top));
+            arrowLeft = Math.max(8, Math.min(vw - 28, arrowLeft));
+            arrowTop = Math.max(8, Math.min(vh - 28, arrowTop));
+
             bubble.style.left = Math.round(left) + "px";
             bubble.style.top = Math.round(top) + "px";
             arrow.textContent = arrowChar;
@@ -3946,7 +3969,7 @@
 
             if (step === 1) {
                 badge.textContent = "Étape 1 / " + LABEL_TOUR_TOTAL + " — Choix du format";
-                msg.textContent = "Que vous ayez besoin du format Stock Rayon, A4 Portrait ou A4 Paysage, restez sur Stock Rayon pour travailler : les étiquettes sont plus compactes et vous en voyez plus à l'écran. Vous pourrez basculer à tout moment vers A4 Portrait ou A4 Paysage avec ces boutons : toutes vos affiches se génèrent automatiquement (il ne restera plus qu'à changer l'image).";
+                msg.textContent = "Que vous ayez besoin du format Stock Rayon, A4 Portrait ou A4 Paysage, restez sur Stock Rayon pour travailler : les étiquettes sont plus compactes et vous en voyez plus à l'écran. Vous pourrez basculer à tout moment vers A4 Portrait ou A4 Paysage avec ces boutons.";
                 mkBtn("Suivant : Dépôt PDF →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(2));
             } else if (step === 2) {
                 if (!isPdfDepositWorkspaceMode) setWorkspaceMode(true);
@@ -4016,10 +4039,57 @@
             } else if (step === 11) {
                 badge.textContent = "Étape 11 / " + LABEL_TOUR_TOTAL + " — Outils individuels";
                 msg.textContent = "Au-dessus de chaque étiquette, cette barre permet d'ajuster un produit individuellement : nom, promo ON/OFF, logo -18, prix, prix barré, prix à l'unité, unité, contenance, code-barres EAN ou suppression.";
-                mkBtn("Suivant : Imprimer →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(12));
+                mkBtn("Suivant : Voir en A4 Portrait →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(12));
             } else if (step === 12) {
-                badge.textContent = "Étape 12 / " + LABEL_TOUR_TOTAL + " — Impression";
-                msg.textContent = "Tout est prêt ! Cliquez sur « Imprimer » pour ouvrir le panneau de votre imprimante et lancer l'impression.";
+                badge.textContent = "Étape 12 / " + LABEL_TOUR_TOTAL + " — Format A4 Portrait";
+                msg.textContent = "Vos visuels sont prêts ! Cliquez sur « 📄 A4 Portrait » pour voir vos stops rayons en format A4 Portrait.";
+                mkBtn("Passer en A4 Portrait →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
+                    setFormatMode("a4_portrait");
+                    setLabelTourStep(13);
+                });
+            } else if (step === 13) {
+                badge.textContent = "Étape 13 / " + LABEL_TOUR_TOTAL + " — Image A4 Portrait";
+                if (labelTourGalleryOpen) {
+                    msg.textContent = "Déposez ou choisissez votre image bandeau du haut ! Dimensions recommandées : " + getRecommendedImageDimsText() + ". Formats : JPEG, JPG, PNG, PDF, WEBP, GIF, BMP, SVG.";
+                    mkBtn("Suivant : A4 Paysage →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
+                        labelTourGalleryOpen = false;
+                        if ($("visualGalleryModal")) $("visualGalleryModal").classList.add("hidden");
+                        setLabelTourStep(14);
+                    });
+                } else {
+                    msg.textContent = "Vos affiches sont maintenant en A4 Portrait ! Vous avez juste besoin de rechoisir une nouvelle image pour le bandeau du haut avec le bouton Image.";
+                    mkBtn("Suivant : A4 Paysage →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(14));
+                }
+            } else if (step === 14) {
+                badge.textContent = "Étape 14 / " + LABEL_TOUR_TOTAL + " — Format A4 Paysage";
+                msg.textContent = "Cliquez maintenant sur « 🖼️ A4 Paysage » pour passer vos affiches en format A4 Paysage.";
+                mkBtn("Passer en A4 Paysage →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
+                    setFormatMode("a4_landscape");
+                    setLabelTourStep(15);
+                });
+            } else if (step === 15) {
+                badge.textContent = "Étape 15 / " + LABEL_TOUR_TOTAL + " — Image A4 Paysage";
+                if (labelTourGalleryOpen) {
+                    msg.textContent = "Déposez ou choisissez votre image bandeau du haut ! Dimensions recommandées : " + getRecommendedImageDimsText() + ". Formats : JPEG, JPG, PNG, PDF, WEBP, GIF, BMP, SVG.";
+                    mkBtn("Suivant : Retour Stock Rayon →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
+                        labelTourGalleryOpen = false;
+                        if ($("visualGalleryModal")) $("visualGalleryModal").classList.add("hidden");
+                        setLabelTourStep(16);
+                    });
+                } else {
+                    msg.textContent = "Vous êtes en mode A4 Paysage ! Comme en portrait, vous avez juste à rechoisir une nouvelle image pour le bandeau du haut avec le bouton Image si besoin.";
+                    mkBtn("Suivant : Retour Stock Rayon →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(16));
+                }
+            } else if (step === 16) {
+                badge.textContent = "Étape 16 / " + LABEL_TOUR_TOTAL + " — Retour Stock Rayon";
+                msg.textContent = "Cliquez sur « 🏷️ Stock Rayon » pour revenir en vue compacte : vous retrouvez vos stops rayons originaux et pouvez imprimer dans n'importe lequel des trois formats.";
+                mkBtn("Revenir sur Stock Rayon →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
+                    setFormatMode("stock");
+                    setLabelTourStep(17);
+                });
+            } else if (step === 17) {
+                badge.textContent = "Étape 17 / " + LABEL_TOUR_TOTAL + " — Impression";
+                msg.textContent = "Tout est prêt ! Cliquez sur « 🖨️ IMPRIMER » pour ouvrir le panneau de votre imprimante et lancer l'impression.";
                 mkBtn("Terminer", "bg-emerald-500 text-white hover:bg-emerald-600", () => setLabelTourStep(0));
             }
 
@@ -4052,6 +4122,29 @@
             $("labelTourClose").onclick = () => setLabelTourStep(0);
         }
 
+        // Synchronise les clics directs sur les boutons de format pendant les étapes 12, 14 et 16
+        if ($("btnFormatA4Portrait")) {
+            const origFmtP = $("btnFormatA4Portrait").onclick;
+            $("btnFormatA4Portrait").onclick = function(e) {
+                if (origFmtP) origFmtP.call(this, e);
+                if (labelTourStep === 12) setTimeout(() => setLabelTourStep(13), 180);
+            };
+        }
+        if ($("btnFormatA4Landscape")) {
+            const origFmtL = $("btnFormatA4Landscape").onclick;
+            $("btnFormatA4Landscape").onclick = function(e) {
+                if (origFmtL) origFmtL.call(this, e);
+                if (labelTourStep === 14) setTimeout(() => setLabelTourStep(15), 180);
+            };
+        }
+        if ($("btnFormatStockRayon")) {
+            const origFmtS = $("btnFormatStockRayon").onclick;
+            $("btnFormatStockRayon").onclick = function(e) {
+                if (origFmtS) origFmtS.call(this, e);
+                if (labelTourStep === 16) setTimeout(() => setLabelTourStep(17), 180);
+            };
+        }
+
         if ($("btnToggleDate")) {
             const origToggleDateClick = $("btnToggleDate").onclick;
             $("btnToggleDate").onclick = function(e) {
@@ -4077,7 +4170,7 @@
             const origPrintClick = $("btnPrintPdfA4").onclick;
             $("btnPrintPdfA4").onclick = function(e) {
                 if (origPrintClick) origPrintClick.call(this, e);
-                if (labelTourStep === 12) {
+                if (labelTourStep === 17) {
                     setLabelTourStep(0);
                 }
             };

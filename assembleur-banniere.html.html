@@ -891,7 +891,7 @@
             <label for="themeInput">Thème :</label>
             <input type="text" id="themeInput" placeholder="Saisissez le thème (ex : Noël, Pâques, Halloween, Boulangerie…)">
           </div>
-          <div class="prompt-btns">
+          <div class="prompt-btns" id="promptBtns">
             <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">📋 Prompt IA (éco d'encre)</button>
             <button type="button" class="btn-copy-prompt-full" id="btnCopyPromptFull">🎨 Prompt IA (sans éco d'encre)</button>
           </div>
@@ -1123,6 +1123,7 @@
   const btnTuto = document.getElementById('btnTuto');
   const btnCopyPrompt = document.getElementById('btnCopyPrompt');
   const btnCopyPromptFull = document.getElementById('btnCopyPromptFull');
+  const promptBtns = document.getElementById('promptBtns');
   const themeInput = document.getElementById('themeInput');
   const tourBubble = document.getElementById('tourBubble');
   const tourStepTag = document.getElementById('tourStepTag');
@@ -1986,7 +1987,7 @@
 
   function getTourTarget(step) {
     if (step === 1) return themeInput;
-    if (step === 2) return btnCopyPrompt;
+    if (step === 2) return promptBtns;
     if (step === 3) return btnPick;
     if (step === 4) return listCard;
     if (step === 5) return btnExport;
@@ -2013,7 +2014,10 @@
     const vh = window.innerHeight;
 
     let top, left;
-    if (rect.right + pad + bRect.width < vw - 10) {
+    if (tourStep === 2) {
+      left = Math.max(10, Math.min(vw - bRect.width - 10, rect.left + rect.width / 2 - bRect.width / 2));
+      top = rect.bottom + pad;
+    } else if (rect.right + pad + bRect.width < vw - 10) {
       left = rect.right + pad;
       top = rect.top + rect.height / 2 - bRect.height / 2;
     } else if (rect.left - pad - bRect.width > 10) {
@@ -2064,7 +2068,12 @@
     }
 
     if (target) {
-      target.classList.add('tour-blink');
+      if (step === 2) {
+        btnCopyPrompt.classList.add('tour-blink');
+        btnCopyPromptFull.classList.add('tour-blink');
+      } else {
+        target.classList.add('tour-blink');
+      }
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setTimeout(positionTourBubble, 260);
       positionTourBubble();
