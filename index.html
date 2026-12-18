@@ -1898,6 +1898,27 @@
         $('btnCloseReadyDocsModal').onclick = $('btnCancelReadyDocsModal').onclick = () => $('readyDocsModal').classList.add('hidden');
         $('inputSearchReadyDocs').oninput = function() { renderReadyDocsGrid(this.value); };
 
+        function formatBannerUploadNaming(origFileName, fallbackExt = 'pdf') {
+            const acc = getCurrentAccountForBanner();
+            const userSlug = String(acc.fullName || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            const storeCode = String(acc.storeCode || '').replace(/[^0-9a-zA-Z]+/g, '').trim();
+            const resMatch = String(origFileName || '').match(/(\d{3,4}\s*[xX×]\s*\d{3,5})/);
+            const resStr = resMatch ? resMatch[1].replace(/\s*[xX×]\s*/g, 'x') : '594x6000';
+            const parts = [`Banniere_SuperU_${resStr}`];
+            if (userSlug) parts.push(userSlug);
+            if (storeCode) parts.push(storeCode);
+            const stampedBase = parts.join('_');
+            const extMatch = String(origFileName || '').match(/\.([^.]+)$/);
+            const ext = extMatch ? extMatch[1].toLowerCase() : fallbackExt;
+            const label = storeCode ? `${stampedBase} [${storeCode}]` : stampedBase;
+            return { label, fileName: `${stampedBase}.${ext}` };
+        }
+
         $('inputUploadReadyDocs').onchange = async function(e) {
             const files = Array.from(e.target.files); if (!files.length) return;
             $('readyDocsUploadStatus').textContent = `⏳ Préparation & Envoi R2...`;
@@ -1905,16 +1926,22 @@
             for (const f of files) {
                 const ext = (f.name.split('.').pop() || '').toUpperCase();
                 const dUrl = await readFileAsDataURL(f);
+                const isBannerDeposit = activeLibraryTab === 'ready_banners';
                 let result = null;
                 if (f.type === 'application/pdf' || ext === 'PDF') {
-                    $('readyDocsUploadStatus').textContent = `⏳ Envoi PDF "${f.name}" vers R2...`;
+                    const bNaming = isBannerDeposit ? formatBannerUploadNaming(f.name, 'pdf') : null;
+                    const upLabel = bNaming ? bNaming.label : f.name.replace(/\.[^.]+$/, '');
+                    const upFileName = bNaming ? bNaming.fileName : f.name;
+                    $('readyDocsUploadStatus').textContent = `⏳ Envoi PDF "${upLabel}" vers R2...`;
                     const thumb = await renderPdfFirstPageThumbnail(f, 1200);
-                    result = await uploadToR2OrLocal(activeLibraryTab, f.name.replace(/\.[^.]+$/, ''), f.name, 'PDF', dUrl, thumb, activeLibrarySubFolder);
+                    result = await uploadToR2OrLocal(activeLibraryTab, upLabel, upFileName, 'PDF', dUrl, thumb, activeLibrarySubFolder);
                 } else if (ext === 'SVG') {
-                    result = await uploadToR2OrLocal(activeLibraryTab, f.name, f.name, 'SVG', dUrl, dUrl, activeLibrarySubFolder);
-                } else if (activeLibraryTab === 'ready_banners') {
-                    $('readyDocsUploadStatus').textContent = `⏳ Envoi bannière "${f.name}" vers R2...`;
-                    result = await uploadToR2OrLocal('ready_banners', f.name.replace(/\.[^.]+$/, ''), f.name, 'BANNER', dUrl, '', activeLibrarySubFolder);
+                    const bNaming = isBannerDeposit ? formatBannerUploadNaming(f.name, 'svg') : null;
+                    result = await uploadToR2OrLocal(activeLibraryTab, bNaming ? bNaming.label : f.name, bNaming ? bNaming.fileName : f.name, 'SVG', dUrl, dUrl, activeLibrarySubFolder);
+                } else if (isBannerDeposit) {
+                    const bNaming = formatBannerUploadNaming(f.name, ext.toLowerCase() || 'png');
+                    $('readyDocsUploadStatus').textContent = `⏳ Envoi bannière "${bNaming.label}" vers R2...`;
+                    result = await uploadToR2OrLocal('ready_banners', bNaming.label, bNaming.fileName, 'BANNER', dUrl, '', activeLibrarySubFolder);
                 } else {
                     result = await uploadToR2OrLocal(activeLibraryTab, f.name.replace(/\.[^.]+$/, ''), ensureWebpFileName(f.name), 'IMAGE', dUrl, dUrl, activeLibrarySubFolder);
                 }

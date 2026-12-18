@@ -1933,12 +1933,31 @@
     return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.82);
   }
 
-  async function uploadBannerPdfToR2(pdfBlob, fileName, spec, layout) {
-    const cleanBase = fileName.replace(/\.pdf$/i, '').trim() || 'Banniere_6m';
-    const rawTheme = (themeInput.value || '').trim();
-    const label = (rawTheme && !cleanBase.toLowerCase().includes(rawTheme.toLowerCase()))
-      ? `${cleanBase} — ${rawTheme}`
-      : cleanBase;
+  function slugifyBannerUser(name) {
+    return String(name || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function buildStandardBannerNaming(spec) {
+    currentAccount = getBannerAccountInfo();
+    const userSlug = slugifyBannerUser(currentAccount.fullName);
+    const storeCode = String(currentAccount.storeCode || '').replace(/[^0-9a-zA-Z]+/g, '').trim();
+    const resStr = `${Math.round(spec.heightMm)}x${Math.round(spec.widthMm)}`;
+    const parts = [`Banniere_SuperU_${resStr}`];
+    if (userSlug) parts.push(userSlug);
+    if (storeCode) parts.push(storeCode);
+    const stampedBase = parts.join('_');
+    const label = storeCode ? `${stampedBase} [${storeCode}]` : stampedBase;
+    const fileName = `${stampedBase}.pdf`;
+    return { stampedBase, label, fileName };
+  }
+
+  async function uploadBannerPdfToR2(pdfBlob, naming, spec, layout) {
+    const { label, fileName } = naming;
 
     const [pdfDataUrl, previewDataUrl] = await Promise.all([
       blobToDataUrl(pdfBlob),
@@ -2020,8 +2039,8 @@
       await new Promise(r => setTimeout(r, 15));
 
       const pdfBlob = buildPdf16Bytes(spec, layout, uniqueImagesMap);
-      let fileName = (outNameInput.value || 'Banniere_594x6000.pdf').trim();
-      if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+      const naming = buildStandardBannerNaming(spec);
+      const fileName = naming.fileName;
 
       const dlUrl = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
@@ -2038,10 +2057,10 @@
       progressFill.style.width = '90%';
 
       try {
-        await uploadBannerPdfToR2(pdfBlob, fileName, spec, layout);
+        await uploadBannerPdfToR2(pdfBlob, naming, spec, layout);
         progressFill.style.width = '100%';
-        progressText.textContent = `✅ Terminé ! ${fileName} (${sizeMb} Mo) enregistré sur R2.`;
-        showToast(`PDF généré & enregistré dans Bannières Traceuse 6m (${sizeMb} Mo)`);
+        progressText.textContent = `✅ Terminé ! ${naming.label} (${sizeMb} Mo) enregistré sur R2.`;
+        showToast(`PDF généré & enregistré : ${naming.label} (${sizeMb} Mo)`);
       } catch (r2Err) {
         console.error('Erreur envoi R2 :', r2Err);
         progressFill.style.width = '100%';
