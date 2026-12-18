@@ -13,6 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         @font-face { font-family:'Copie de Museo_Slab_3'; src:url("Copie%20de%20Museo_Slab_3.otf") format("opentype"),local('Museo Slab 700'),local('Museo Slab'); font-weight:500 900; font-style:normal; }
         #mainWorkspace { zoom: 0.85; }
@@ -119,6 +120,22 @@
         @keyframes labelTourBlinkBlue {
             0%, 100% { box-shadow: 0 0 0 2px #38bdf8, 0 0 0 6px rgba(56, 189, 248, 0.30); }
             50% { box-shadow: 0 0 0 4px #7dd3fc, 0 0 18px 8px rgba(56, 189, 248, 0.55); }
+        }
+        #bugCaptureOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(15, 23, 42, 0.38);
+            cursor: crosshair;
+            user-select: none;
+        }
+        #bugCaptureRect {
+            position: fixed;
+            border: 2.5px dashed #f59e0b;
+            background: rgba(245, 158, 11, 0.14);
+            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.42);
+            pointer-events: none;
+            display: none;
         }
     </style>
 </head>
@@ -262,6 +279,7 @@
                     </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnReportProblem" class="text-[11px] bg-amber-50 hover:bg-amber-500 text-amber-900 hover:text-white font-extrabold py-1 px-3 rounded-lg border-2 border-amber-400 transition shrink-0 shadow-sm">🐞 Signaler un problème</button>
                     <button type="button" id="btnOpenFontModal" class="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-800 font-extrabold py-1 px-3 rounded-lg border-2 border-gray-300 transition shrink-0">🔤 Polices .OTF / R2</button>
                     <button type="button" id="btnLogoutAccount" title="Se déconnecter" class="hidden text-[11px] bg-gray-100 hover:bg-red-50 text-gray-700 hover:text-red-700 font-bold py-1 px-2.5 rounded-lg border border-gray-300 hover:border-red-300 transition shrink-0">🚪 <span id="currentUserBadge">Compte</span></button>
                     <span id="ocrStatus" class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 hidden"></span>
@@ -756,6 +774,67 @@
             </div>
             <div class="flex-1 bg-[#0f1117] relative overflow-hidden">
                 <iframe id="bannerGeneratorFrame" src="about:blank" title="Générateur de bannière 6m" class="w-full h-full border-0 bg-[#0f1117]"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- OUTIL DE SÉLECTION DE CAPTURE D'ÉCRAN (SIGNALEMENT DE PROBLÈME) -->
+    <div id="bugCaptureOverlay" class="hidden">
+        <div id="bugCaptureToolbar" class="fixed top-4 left-1/2 -translate-x-1/2 z-[125] bg-slate-900/95 text-white px-4 py-2.5 rounded-full shadow-2xl border-2 border-amber-400 flex flex-wrap items-center gap-3 text-xs">
+            <span class="font-extrabold text-amber-300">📸 Sélectionnez la zone à capturer</span>
+            <span class="text-slate-300 hidden sm:inline">Cliquez et glissez sur l'écran (Échap pour annuler)</span>
+            <button type="button" id="btnBugCaptureFullScreen" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1 rounded-full transition">🖥️ Tout l'écran</button>
+            <button type="button" id="btnBugCaptureCancel" class="bg-slate-700 hover:bg-red-600 text-white font-bold px-3 py-1 rounded-full transition">✕ Annuler</button>
+        </div>
+        <div id="bugCaptureRect"></div>
+    </div>
+
+    <!-- MODALE : SIGNALER UN PROBLÈME -->
+    <div id="bugReportModal" class="fixed inset-0 bg-black/70 z-[110] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border-t-4 border-amber-500">
+            <div class="flex justify-between items-center px-5 py-3.5 border-b bg-gray-50">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🐞</span>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-gray-900 uppercase">Signaler un problème</h3>
+                        <p class="text-[11px] text-gray-500">Votre capture et votre message seront enregistrés dans les rapports pour traitement.</p>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseBugReportModal" class="text-gray-400 hover:text-red-600 font-bold text-lg px-2">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-5 bg-gray-50/50">
+                <!-- GAUCHE : CAPTURE D'ÉCRAN -->
+                <div class="space-y-2.5 flex flex-col">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-gray-700 uppercase">📸 Capture d'écran</span>
+                        <button type="button" id="btnRetakeBugScreenshot" class="text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-lg border border-amber-300 transition">🔄 Refaire la capture</button>
+                    </div>
+                    <div class="flex-1 min-h-[220px] max-h-[380px] bg-gray-900/5 border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center p-2 overflow-hidden">
+                        <img id="bugReportPreviewImg" src="" alt="Aperçu de la capture" class="max-w-full max-h-[360px] object-contain rounded-lg shadow">
+                    </div>
+                </div>
+
+                <!-- DROITE : FORMULAIRE UTILISATEUR + MESSAGE -->
+                <form id="bugReportForm" class="space-y-3.5 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="space-y-1">
+                            <label for="bugReportUserInfo" class="block text-xs font-extrabold text-gray-700 uppercase">👤 Utilisateur &amp; Code magasin</label>
+                            <input type="text" id="bugReportUserInfo" readonly class="w-full py-2 px-3 bg-gray-100 border border-gray-300 rounded-lg text-xs font-bold text-gray-800">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="bugReportDescription" class="block text-xs font-extrabold text-gray-700 uppercase">📝 Décrivez votre problème</label>
+                            <textarea id="bugReportDescription" rows="7" required placeholder="Expliquez ce qui ne fonctionne pas ou ce que vous attendiez..." class="w-full p-3 bg-white border border-gray-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none rounded-xl text-xs sm:text-sm text-gray-800 resize-y"></textarea>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-2">
+                        <p id="bugReportStatus" class="hidden text-xs font-bold"></p>
+                        <div class="flex items-center justify-end gap-2">
+                            <button type="button" id="btnCancelBugReport" class="text-xs font-bold bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg transition">Annuler</button>
+                            <button type="submit" id="btnSubmitBugReport" class="text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-lg shadow transition">📨 Envoyer le rapport</button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -4210,6 +4289,302 @@
 
         window.addEventListener("resize", () => { if (labelTourStep > 0) positionLabelTourUi(); });
         window.addEventListener("scroll", () => { if (labelTourStep > 0) positionLabelTourUi(); }, { passive: true });
+
+        // ====================================================================
+        // SIGNALER UN PROBLÈME (CAPTURE DE ZONE + POP-UP + ENVOI R2)
+        // ====================================================================
+        let bugCapturedDataUrl = "";
+        let bugSelecting = false;
+        let bugStartX = 0, bugStartY = 0;
+
+        function getFormattedBugUserLine() {
+            const acc = getCurrentAccountForBanner();
+            const name = acc.fullName || "Utilisateur";
+            const store = acc.storeCode || "Non renseigné";
+            return name + " — Magasin " + store;
+        }
+
+        function stopBugCaptureOverlay() {
+            bugSelecting = false;
+            const ov = $("bugCaptureOverlay");
+            const rect = $("bugCaptureRect");
+            if (ov) ov.classList.add("hidden");
+            if (rect) rect.style.display = "none";
+        }
+
+        function startBugScreenshotSelection() {
+            if ($("bugReportModal")) $("bugReportModal").classList.add("hidden");
+            const ov = $("bugCaptureOverlay");
+            const rect = $("bugCaptureRect");
+            if (!ov || !rect) return;
+            rect.style.display = "none";
+            ov.classList.remove("hidden");
+        }
+
+        async function captureViewportArea(selX, selY, selW, selH) {
+            stopBugCaptureOverlay();
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+            let dataUrl = "";
+            try {
+                if (typeof html2canvas === "function") {
+                    const fullCv = await html2canvas(document.documentElement, {
+                        useCORS: true,
+                        allowTaint: true,
+                        logging: false,
+                        scale: 1,
+                        x: window.scrollX,
+                        y: window.scrollY,
+                        width: window.innerWidth,
+                        height: window.innerHeight
+                    });
+                    const cx = Math.max(0, Math.min(fullCv.width - 1, Math.round(selX)));
+                    const cy = Math.max(0, Math.min(fullCv.height - 1, Math.round(selY)));
+                    const cw = Math.max(10, Math.min(fullCv.width - cx, Math.round(selW)));
+                    const ch = Math.max(10, Math.min(fullCv.height - cy, Math.round(selH)));
+                    const out = document.createElement("canvas");
+                    out.width = cw;
+                    out.height = ch;
+                    out.getContext("2d").drawImage(fullCv, cx, cy, cw, ch, 0, 0, cw, ch);
+                    dataUrl = canvasToWebPDataUrl(out, 0.90);
+                }
+            } catch (err) {
+                console.error("Erreur capture écran :", err);
+            }
+
+            bugCapturedDataUrl = dataUrl;
+            if ($("bugReportPreviewImg")) {
+                $("bugReportPreviewImg").src = dataUrl || "";
+            }
+            if ($("bugReportUserInfo")) {
+                $("bugReportUserInfo").value = getFormattedBugUserLine();
+            }
+            if ($("bugReportStatus")) {
+                $("bugReportStatus").classList.add("hidden");
+                $("bugReportStatus").textContent = "";
+            }
+            if ($("bugReportModal")) {
+                $("bugReportModal").classList.remove("hidden");
+                setTimeout(() => { if ($("bugReportDescription")) $("bugReportDescription").focus(); }, 80);
+            }
+        }
+
+        function composeBugReportImage(screenshotDataUrl, userLine, description) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const pad = 24;
+                    const maxW = Math.max(820, Math.min(1400, img.naturalWidth || 900));
+                    const scale = Math.min(1, (maxW - pad * 2) / Math.max(1, img.naturalWidth));
+                    const drawW = Math.round(img.naturalWidth * scale);
+                    const drawH = Math.round(img.naturalHeight * scale);
+
+                    const tmpCv = document.createElement("canvas");
+                    const tCtx = tmpCv.getContext("2d");
+                    tCtx.font = "600 15px Montserrat, Arial, sans-serif";
+                    const textMaxW = maxW - pad * 2;
+                    const wrapped = [];
+                    String(description || "").split(/\r?\n/).forEach(para => {
+                        let line = "";
+                        para.split(/\s+/).forEach(word => {
+                            const test = line ? (line + " " + word) : word;
+                            if (tCtx.measureText(test).width > textMaxW && line) {
+                                wrapped.push(line);
+                                line = word;
+                            } else {
+                                line = test;
+                            }
+                        });
+                        wrapped.push(line);
+                    });
+
+                    const headerH = 68;
+                    const msgBlockH = Math.max(76, 44 + wrapped.length * 22);
+                    const totalH = headerH + drawH + pad + msgBlockH + pad;
+
+                    const cv = document.createElement("canvas");
+                    cv.width = maxW;
+                    cv.height = totalH;
+                    const ctx = cv.getContext("2d");
+
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.fillRect(0, 0, maxW, totalH);
+
+                    ctx.fillStyle = "#111827";
+                    ctx.fillRect(0, 0, maxW, headerH);
+                    ctx.fillStyle = "#F59E0B";
+                    ctx.fillRect(0, headerH - 4, maxW, 4);
+
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.font = "800 18px Montserrat, Arial, sans-serif";
+                    ctx.fillText("RAPPORT DE PROBLÈME", pad, 30);
+                    ctx.fillStyle = "#CBD5E1";
+                    ctx.font = "600 13px Montserrat, Arial, sans-serif";
+                    const nowStr = new Date().toLocaleString("fr-FR");
+                    ctx.fillText(userLine + "  •  " + nowStr, pad, 52);
+
+                    const imgX = Math.round((maxW - drawW) / 2);
+                    const imgY = headerH + 14;
+                    ctx.strokeStyle = "#CBD5E1";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(imgX - 1, imgY - 1, drawW + 2, drawH + 2);
+                    ctx.drawImage(img, imgX, imgY, drawW, drawH);
+
+                    const msgY = imgY + drawH + 22;
+                    ctx.fillStyle = "#FEF3C7";
+                    ctx.fillRect(pad, msgY, maxW - pad * 2, msgBlockH);
+                    ctx.strokeStyle = "#F59E0B";
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(pad, msgY, maxW - pad * 2, msgBlockH);
+
+                    ctx.fillStyle = "#92400E";
+                    ctx.font = "800 13px Montserrat, Arial, sans-serif";
+                    ctx.fillText("DESCRIPTION DU PROBLÈME :", pad + 14, msgY + 22);
+
+                    ctx.fillStyle = "#1F2937";
+                    ctx.font = "600 14px Montserrat, Arial, sans-serif";
+                    wrapped.forEach((ln, idx) => {
+                        ctx.fillText(ln, pad + 14, msgY + 46 + idx * 21);
+                    });
+
+                    resolve(canvasToWebPDataUrl(cv, 0.88));
+                };
+                img.onerror = () => resolve(screenshotDataUrl);
+                img.src = screenshotDataUrl;
+            });
+        }
+
+        if ($("btnReportProblem")) {
+            $("btnReportProblem").onclick = () => startBugScreenshotSelection();
+        }
+        if ($("btnRetakeBugScreenshot")) {
+            $("btnRetakeBugScreenshot").onclick = () => startBugScreenshotSelection();
+        }
+        if ($("btnBugCaptureCancel")) {
+            $("btnBugCaptureCancel").onclick = e => { e.stopPropagation(); stopBugCaptureOverlay(); };
+        }
+        if ($("btnBugCaptureFullScreen")) {
+            $("btnBugCaptureFullScreen").onclick = e => {
+                e.stopPropagation();
+                captureViewportArea(0, 0, window.innerWidth, window.innerHeight);
+            };
+        }
+        if ($("btnCloseBugReportModal")) {
+            $("btnCloseBugReportModal").onclick = () => $("bugReportModal").classList.add("hidden");
+        }
+        if ($("btnCancelBugReport")) {
+            $("btnCancelBugReport").onclick = () => $("bugReportModal").classList.add("hidden");
+        }
+
+        if ($("bugCaptureOverlay")) {
+            $("bugCaptureOverlay").addEventListener("mousedown", e => {
+                if (e.target.closest("#bugCaptureToolbar")) return;
+                bugSelecting = true;
+                bugStartX = e.clientX;
+                bugStartY = e.clientY;
+                const rect = $("bugCaptureRect");
+                if (rect) {
+                    rect.style.left = bugStartX + "px";
+                    rect.style.top = bugStartY + "px";
+                    rect.style.width = "0px";
+                    rect.style.height = "0px";
+                    rect.style.display = "block";
+                }
+            });
+            window.addEventListener("mousemove", e => {
+                if (!bugSelecting) return;
+                const rect = $("bugCaptureRect");
+                if (!rect) return;
+                const x = Math.min(bugStartX, e.clientX);
+                const y = Math.min(bugStartY, e.clientY);
+                const w = Math.abs(e.clientX - bugStartX);
+                const h = Math.abs(e.clientY - bugStartY);
+                rect.style.left = x + "px";
+                rect.style.top = y + "px";
+                rect.style.width = w + "px";
+                rect.style.height = h + "px";
+            });
+            window.addEventListener("mouseup", e => {
+                if (!bugSelecting) return;
+                bugSelecting = false;
+                const x = Math.min(bugStartX, e.clientX);
+                const y = Math.min(bugStartY, e.clientY);
+                const w = Math.abs(e.clientX - bugStartX);
+                const h = Math.abs(e.clientY - bugStartY);
+                if (w < 15 || h < 15) {
+                    if ($("bugCaptureRect")) $("bugCaptureRect").style.display = "none";
+                    return;
+                }
+                captureViewportArea(x, y, w, h);
+            });
+            window.addEventListener("keydown", e => {
+                if (e.key === "Escape" && $("bugCaptureOverlay") && !$("bugCaptureOverlay").classList.contains("hidden")) {
+                    stopBugCaptureOverlay();
+                }
+            });
+        }
+
+        if ($("bugReportForm")) {
+            $("bugReportForm").onsubmit = async e => {
+                e.preventDefault();
+                const desc = ($("bugReportDescription").value || "").trim();
+                const userLine = ($("bugReportUserInfo").value || getFormattedBugUserLine()).trim();
+                const st = $("bugReportStatus");
+                const btn = $("btnSubmitBugReport");
+                if (!desc) return;
+
+                btn.disabled = true;
+                btn.textContent = "⏳ Envoi en cours...";
+                st.className = "text-xs font-bold text-blue-700";
+                st.textContent = "⏳ Préparation et envoi du rapport sur R2...";
+                st.classList.remove("hidden");
+
+                try {
+                    const acc = getCurrentAccountForBanner();
+                    const userSlug = String(acc.fullName || "utilisateur")
+                        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+                    const store = String(acc.storeCode || "00000").replace(/[^0-9a-zA-Z]+/g, "");
+                    const now = new Date();
+                    const pad2 = n => String(n).padStart(2, "0");
+                    const stamp = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+                    const label = `Rapport_${userSlug}_${store}_${stamp}`;
+                    const fileName = `${label}.webp`;
+
+                    const finalDataUrl = bugCapturedDataUrl
+                        ? await composeBugReportImage(bugCapturedDataUrl, userLine, desc)
+                        : "";
+
+                    const res = await uploadToR2OrLocal(
+                        "ready_deposited",
+                        label,
+                        fileName,
+                        "IMAGE",
+                        finalDataUrl,
+                        finalDataUrl,
+                        "Rapports Problèmes"
+                    );
+
+                    if (res && res.storedIn === "r2") {
+                        st.className = "text-xs font-bold text-emerald-700";
+                        st.textContent = "✅ Rapport envoyé avec succès ! Merci pour votre retour.";
+                    } else {
+                        st.className = "text-xs font-bold text-amber-700";
+                        st.textContent = "⚠️ Rapport enregistré en local (R2 indisponible).";
+                    }
+                    $("bugReportDescription").value = "";
+                    setTimeout(() => {
+                        $("bugReportModal").classList.add("hidden");
+                    }, 1500);
+                } catch (err) {
+                    st.className = "text-xs font-bold text-red-600";
+                    st.textContent = "❌ Erreur lors de l'envoi : " + (err && err.message ? err.message : "échec");
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "📨 Envoyer le rapport";
+                }
+            };
+        }
 
         window.addEventListener('DOMContentLoaded', async () => {
             initDefaultPromoDatePickers();
