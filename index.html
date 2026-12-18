@@ -240,7 +240,7 @@
         <!-- COLONNE GAUCHE -->
         <div class="flex-1 w-full min-w-0 space-y-4">
             <!-- BARRE SUPÉRIEURE -->
-            <div class="bg-white px-4 py-2.5 rounded-xl shadow-md border-t-4 border-red-600 flex flex-wrap justify-between items-center gap-2">
+            <div id="topToolbarBar" class="sticky top-2 z-40 bg-white/95 backdrop-blur-sm px-4 py-2.5 rounded-xl shadow-lg border-t-4 border-red-600 flex flex-wrap justify-between items-center gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-base font-extrabold text-gray-800 tracking-wide shrink-0">Generateur</h1>
                     <button type="button" id="btnHowItWorksLabels" class="btn-how-it-works shrink-0">✨ Comment ça marche ?</button>
@@ -4101,7 +4101,12 @@
                     if ($("mecaniqueValeurCard")) $("mecaniqueValeurCard").classList.add("label-tour-blink-blue");
                 }
                 if (!labelTourGalleryOpen) {
-                    target.scrollIntoView({ behavior: "smooth", block: "center" });
+                    const tr = target.getBoundingClientRect();
+                    const topBarH = ($("topToolbarBar") ? $("topToolbarBar").getBoundingClientRect().bottom + 10 : 90);
+                    const isOutOfView = (tr.top < topBarH || tr.bottom > window.innerHeight - 16);
+                    if (isOutOfView) {
+                        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    }
                 }
                 setTimeout(positionLabelTourUi, 240);
                 positionLabelTourUi();
