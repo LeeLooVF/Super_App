@@ -346,7 +346,7 @@
             </div>
 
             <!-- COULEUR DATE -->
-            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
+            <div id="couleurDateCard" class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
                 <label class="block text-[11px] font-extrabold text-gray-700 uppercase">🎨 COULEUR DE LA DATE</label>
                 <div class="flex gap-2">
                     <button type="button" id="btnDateWhite" class="flex-1 py-1.5 px-3 rounded-lg border border-gray-300 bg-gray-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 opacity-70"><span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span> Blanc</button>
@@ -364,51 +364,6 @@
                     <button type="button" id="btnOpenGlobalGallery" class="w-full py-1.5 px-2.5 bg-white hover:bg-red-50 border border-red-300 rounded-md text-[11px] font-bold text-gray-800 flex items-center justify-between shadow-sm transition">
                         <span id="globalGalleryLabel" class="truncate">🖼️ Les Prix Bas</span><span class="text-[10px] text-gray-500 ml-1">▼</span>
                     </button>
-                </div>
-            </div>
-
-            <!-- MÉCANIQUE -->
-            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
-                <label class="block text-[11px] font-extrabold text-gray-700 uppercase">⚙️ MÉCANIQUE & VALEUR</label>
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" id="btnToggleCrossedPrice" class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300">Prix barré : OFF</button>
-                    <button type="button" id="btnTogglePriceCalc" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400">Calcul prix : Désactivé</button>
-                </div>
-                <div class="flex gap-1.5">
-                    <select id="selectMechanicPreset" disabled class="w-2/3 p-1.5 border rounded-lg text-[11px] font-bold text-gray-800 bg-gray-100 opacity-50 cursor-pointer">
-                        <optgroup label="Remises immédiates en %">
-                            <option value="remise_20">-20% DE REMISE IMMÉDIATE</option>
-                            <option value="remise_34" selected>-34% DE REMISE IMMÉDIATE</option>
-                            <option value="remise_50">-50% DE REMISE IMMÉDIATE</option>
-                            <option value="remise_60_2eme">-60% SUR LE 2ÈME PRODUIT AU CHOIX</option>
-                            <option value="remise_68_2eme">-68% SUR LE 2ÈME PRODUIT AU CHOIX</option>
-                            <option value="remise_50_2eme_identique">-50% SUR LE 2ÈME PRODUIT IDENTIQUE</option>
-                        </optgroup>
-                        <optgroup label="Offres Carte U">
-                            <option value="carte_u_20_immed">-20% AVEC CARTE U</option>
-                            <option value="carte_u_soit_verse">SOIT € VERSÉS SUR CARTE U (20%)</option>
-                            <option value="carte_u_34_verse">34% VERSÉS SUR CARTE U</option>
-                            <option value="carte_u_68_identique">68% SUR LE 2ÈME PRODUIT VERSÉS SUR CARTE U</option>
-                        </optgroup>
-                        <optgroup label="Remises en euros & Spéciaux">
-                            <option value="remise_2_euros">-2€ DE REMISE IMMÉDIATE</option>
-                            <option value="prix_coutant">PRIX COÛTANT</option>
-                            <option value="prix_bas">PRIX BAS</option>
-                            <option value="prix_choc">PRIX CHOC !</option>
-                        </optgroup>
-                        <optgroup label="Lots & Gratuités">
-                            <option value="1_plus_1">1 + 1 GRATUIT</option>
-                            <option value="2_plus_1">2 + 1 OFFERT</option>
-                            <option value="3_plus_1">3 + 1 OFFERTE</option>
-                            <option value="le_lot_choix">LE LOT AU CHOIX</option>
-                            <option value="le_lot_identique">LE LOT IDENTIQUE</option>
-                            <option value="le_lot_2_choix">LE LOT DE 2 AU CHOIX</option>
-                            <option value="le_lot_2_identique">LE LOT DE 2 IDENTIQUES</option>
-                            <option value="le_lot_3_choix">LE LOT DE 3 AU CHOIX</option>
-                            <option value="le_lot_3_identique">LE LOT DE 3 IDENTIQUES</option>
-                        </optgroup>
-                    </select>
-                    <input type="text" id="inputDiscount" value="-34%" disabled class="w-1/3 p-1.5 border rounded-lg text-xs font-bold text-red-600 text-center opacity-50 bg-gray-100">
                 </div>
             </div>
 
@@ -458,6 +413,51 @@
                         <button type="button" data-color="#7C3AED" title="Violet" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#7C3AED"></button>
                         <button type="button" data-color="#DB2777" title="Rose" class="btn-promo-color w-6 h-6 rounded-full border border-gray-300 shadow-sm" style="background:#DB2777"></button>
                     </div>
+                </div>
+            </div>
+
+            <!-- MÉCANIQUE -->
+            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
+                <label class="block text-[11px] font-extrabold text-gray-700 uppercase">⚙️ MÉCANIQUE & VALEUR</label>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="btnToggleCrossedPrice" class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300">Prix barré : OFF</button>
+                    <button type="button" id="btnTogglePriceCalc" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400">Calcul prix : Désactivé</button>
+                </div>
+                <div class="flex gap-1.5">
+                    <select id="selectMechanicPreset" disabled class="w-2/3 p-1.5 border rounded-lg text-[11px] font-bold text-gray-800 bg-gray-100 opacity-50 cursor-pointer">
+                        <optgroup label="Remises immédiates en %">
+                            <option value="remise_20">-20% DE REMISE IMMÉDIATE</option>
+                            <option value="remise_34" selected>-34% DE REMISE IMMÉDIATE</option>
+                            <option value="remise_50">-50% DE REMISE IMMÉDIATE</option>
+                            <option value="remise_60_2eme">-60% SUR LE 2ÈME PRODUIT AU CHOIX</option>
+                            <option value="remise_68_2eme">-68% SUR LE 2ÈME PRODUIT AU CHOIX</option>
+                            <option value="remise_50_2eme_identique">-50% SUR LE 2ÈME PRODUIT IDENTIQUE</option>
+                        </optgroup>
+                        <optgroup label="Offres Carte U">
+                            <option value="carte_u_20_immed">-20% AVEC CARTE U</option>
+                            <option value="carte_u_soit_verse">SOIT € VERSÉS SUR CARTE U (20%)</option>
+                            <option value="carte_u_34_verse">34% VERSÉS SUR CARTE U</option>
+                            <option value="carte_u_68_identique">68% SUR LE 2ÈME PRODUIT VERSÉS SUR CARTE U</option>
+                        </optgroup>
+                        <optgroup label="Remises en euros & Spéciaux">
+                            <option value="remise_2_euros">-2€ DE REMISE IMMÉDIATE</option>
+                            <option value="prix_coutant">PRIX COÛTANT</option>
+                            <option value="prix_bas">PRIX BAS</option>
+                            <option value="prix_choc">PRIX CHOC !</option>
+                        </optgroup>
+                        <optgroup label="Lots & Gratuités">
+                            <option value="1_plus_1">1 + 1 GRATUIT</option>
+                            <option value="2_plus_1">2 + 1 OFFERT</option>
+                            <option value="3_plus_1">3 + 1 OFFERTE</option>
+                            <option value="le_lot_choix">LE LOT AU CHOIX</option>
+                            <option value="le_lot_identique">LE LOT IDENTIQUE</option>
+                            <option value="le_lot_2_choix">LE LOT DE 2 AU CHOIX</option>
+                            <option value="le_lot_2_identique">LE LOT DE 2 IDENTIQUES</option>
+                            <option value="le_lot_3_choix">LE LOT DE 3 AU CHOIX</option>
+                            <option value="le_lot_3_identique">LE LOT DE 3 IDENTIQUES</option>
+                        </optgroup>
+                    </select>
+                    <input type="text" id="inputDiscount" value="-34%" disabled class="w-1/3 p-1.5 border rounded-lg text-xs font-bold text-red-600 text-center opacity-50 bg-gray-100">
                 </div>
             </div>
 
@@ -2481,7 +2481,7 @@
                 $('globalGalleryLabel').textContent = `🖼️ ${label}`;
                 $('visualGalleryModal').classList.add('hidden');
                 tr.onload = RefreshActiveView; setTimeout(RefreshActiveView, 60);
-                if (typeof labelTourStep !== 'undefined' && labelTourStep === 3) setTimeout(() => setLabelTourStep(4), 180);
+                if (typeof labelTourStep !== 'undefined' && labelTourStep === 4) setTimeout(() => setLabelTourStep(5), 180);
             };
             img.src = dUrl;
         }
@@ -3565,7 +3565,7 @@
         // ====================================================================
         let labelTourStep = 0;
         let labelTourDateSubStep = "ask"; // "ask" | "toggle" | "pick"
-        const LABEL_TOUR_TOTAL = 10;
+        const LABEL_TOUR_TOTAL = 11;
 
         function getDepositPdfTarget() {
             const hBtn = $("btnHeaderDepositPdf");
@@ -3589,14 +3589,15 @@
                 if (labelTourDateSubStep === "pick") return $("dateRangePickerPanel");
                 return $("btnToggleDate");
             }
-            if (step === 3) return $("btnOpenGlobalGallery");
-            if (step === 4) return getIndividualToolsTarget();
+            if (step === 3) return $("couleurDateCard");
+            if (step === 4) return $("btnOpenGlobalGallery");
             if (step === 5) return $("visuelMecaniqueCard");
             if (step === 6) return $("btnToggleCrossedPrice");
             if (step === 7) return $("btnTogglePriceCalc");
             if (step === 8) return $("mentionSousPrixCard");
             if (step === 9) return $("btnToggleAlcohol18");
-            if (step === 10) return $("btnPrintPdfA4");
+            if (step === 10) return getIndividualToolsTarget();
+            if (step === 11) return $("btnPrintPdfA4");
             return null;
         }
 
@@ -3698,7 +3699,7 @@
             if (step === 1) {
                 if (!isPdfDepositWorkspaceMode) setWorkspaceMode(true);
                 badge.textContent = "Étape 1 / " + LABEL_TOUR_TOTAL + " — Dépôt PDF";
-                msg.textContent = "Déposez vos PDF ici (vous pouvez déposer plusieurs PDF d'un seul coup) pour générer vos étiquettes.";
+                msg.textContent = "Déposez vos PDF ici (vous pouvez déposer plusieurs PDF d'un seul coup) pour générer automatiquement vos étiquettes.";
                 if (postersList.length > 0) {
                     mkBtn("Suivant : Date promo →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
                         labelTourDateSubStep = "ask";
@@ -3708,52 +3709,56 @@
             } else if (step === 2) {
                 badge.textContent = "Étape 2 / " + LABEL_TOUR_TOTAL + " — Date promo";
                 if (labelTourDateSubStep === "ask") {
-                    msg.textContent = "Vos étiquettes sont générées ! Attention, ce réglage s'applique à l'intégralité des étiquettes. Est-ce qu'une date de promotion est nécessaire pour l'ensemble de vos étiquettes ?";
+                    msg.textContent = "Vos étiquettes sont générées ! Ce réglage s'applique à l'intégralité des étiquettes : une date de promotion est-elle nécessaire pour l'ensemble de vos étiquettes ?";
                     mkBtn("Oui, ajouter une date", "bg-emerald-500 text-white hover:bg-emerald-600", () => {
                         labelTourDateSubStep = showDate ? "pick" : "toggle";
                         setLabelTourStep(2);
                     });
                     mkBtn("Non, passer à l'image →", "bg-slate-600 text-white hover:bg-slate-500", () => {
-                        setLabelTourStep(3);
+                        setLabelTourStep(4);
                     });
                 } else if (labelTourDateSubStep === "toggle") {
-                    msg.textContent = "Cliquez sur le bouton « Date masquée » qui clignote pour rendre la date visible sur l'intégralité de vos étiquettes.";
-                    mkBtn("Passer à l'image →", "bg-slate-600 text-white hover:bg-slate-500", () => setLabelTourStep(3));
+                    msg.textContent = "Cliquez sur le bouton « Date masquée » qui clignote pour afficher la date sur l'intégralité de vos étiquettes.";
+                    mkBtn("Passer à l'image →", "bg-slate-600 text-white hover:bg-slate-500", () => setLabelTourStep(4));
                 } else {
-                    msg.textContent = "La date est maintenant visible ! Choisissez vos dates de début et de fin pour l'intégralité de vos étiquettes, puis cliquez sur Suivant.";
-                    mkBtn("Suivant : Choix image →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(3));
+                    msg.textContent = "La date est activée ! Choisissez les dates de début et de fin pour l'intégralité de vos étiquettes, puis passez à la couleur de la date.";
+                    mkBtn("Suivant : Couleur date →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(3));
                 }
             } else if (step === 3) {
-                badge.textContent = "Étape 3 / " + LABEL_TOUR_TOTAL + " — Choix image";
-                msg.textContent = "Sélectionner ici votre image (dans la fenêtre qui s'ouvre, vous pouvez aussi cliquer sur « Déposer sur R2 » pour ajouter votre propre visuel).";
-                mkBtn("Suivant : Outils individuels →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(4));
+                badge.textContent = "Étape 3 / " + LABEL_TOUR_TOTAL + " — Couleur de la date";
+                msg.textContent = "Choisissez ici la couleur de la date (Blanc ou Noir) pour qu'elle reste bien lisible sur votre fond d'étiquette.";
+                mkBtn("Suivant : Choix image →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(4));
             } else if (step === 4) {
-                badge.textContent = "Étape 4 / " + LABEL_TOUR_TOTAL + " — Outils individuels";
-                msg.textContent = "Cette barre au-dessus de chaque étiquette permet d'ajuster chaque produit individuellement : nom du produit, promo ON/OFF, logo -18, prix, prix barré, prix à l'unité, unité, contenance, code-barres EAN ou suppression.";
+                badge.textContent = "Étape 4 / " + LABEL_TOUR_TOTAL + " — Choix image";
+                msg.textContent = "Sélectionnez ici votre visuel. Dans la fenêtre qui s'ouvre, vous pouvez aussi cliquer sur « Déposer sur R2 » pour ajouter votre propre image.";
                 mkBtn("Suivant : Visuel mécanique →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(5));
             } else if (step === 5) {
                 badge.textContent = "Étape 5 / " + LABEL_TOUR_TOTAL + " — Visuel mécanique";
-                msg.textContent = "Ici vous pouvez afficher ou masquer le macaron promo sur vos étiquettes, personnaliser son texte, choisir sa forme (Rond, Étoile 1, Vagues, Étoile 2) et changer sa couleur.";
+                msg.textContent = "Affichez ou masquez ici le macaron promo, personnalisez son texte, sa forme (Rond, Étoile 1, Vagues, Étoile 2) ainsi que sa couleur.";
                 mkBtn("Suivant : Prix barré →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(6));
             } else if (step === 6) {
                 badge.textContent = "Étape 6 / " + LABEL_TOUR_TOTAL + " — Prix barré";
-                msg.textContent = "Ce bouton active ou désactive globalement l'affichage du prix barré (ancien prix) au-dessus du prix principal sur vos étiquettes.";
+                msg.textContent = "Ce bouton active ou désactive globalement l'affichage de l'ancien prix barré au-dessus du prix principal.";
                 mkBtn("Suivant : Calcul de prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(7));
             } else if (step === 7) {
                 badge.textContent = "Étape 7 / " + LABEL_TOUR_TOTAL + " — Calcul de prix";
-                msg.textContent = "Activez cette option pour recalculer automatiquement le prix final et le prix au kg/L en fonction de la mécanique choisie (remise %, remise €, 1+1, etc.).";
+                msg.textContent = "Activez ce bouton pour recalculer automatiquement le prix final et le prix au kg/L selon la mécanique promo choisie (remise %, remise €, 1+1, etc.).";
                 mkBtn("Suivant : Mention sous prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(8));
             } else if (step === 8) {
                 badge.textContent = "Étape 8 / " + LABEL_TOUR_TOTAL + " — Mention sous prix";
-                msg.textContent = "Personnalisez ici le texte affiché juste sous le prix (ex : LE PRODUIT, utilisez | pour un saut de ligne) et cochez ou décochez « Afficher contenance ».";
-                mkBtn("Suivant : Alcool -18 →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(9));
+                msg.textContent = "Personnalisez ici le texte affiché sous le prix (ex : LE PRODUIT, utilisez | pour sauter une ligne) et choisissez d'afficher ou non la contenance.";
+                mkBtn("Suivant : Message -18 →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(9));
             } else if (step === 9) {
                 badge.textContent = "Étape 9 / " + LABEL_TOUR_TOTAL + " — Message -18 Alcool";
                 msg.textContent = "Cliquez sur « -18 Alcool » pour ajouter ou retirer le bandeau légal d'interdiction de vente d'alcool aux mineurs sur l'ensemble des étiquettes.";
-                mkBtn("Suivant : Imprimer →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(10));
+                mkBtn("Suivant : Outils individuels →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(10));
             } else if (step === 10) {
-                badge.textContent = "Étape 10 / " + LABEL_TOUR_TOTAL + " — Impression";
-                msg.textContent = "Tout est prêt ! Cliquez sur « Imprimer » pour ouvrir le panneau de votre imprimante et gérer vos réglages d'impression.";
+                badge.textContent = "Étape 10 / " + LABEL_TOUR_TOTAL + " — Outils individuels";
+                msg.textContent = "Au-dessus de chaque étiquette, cette barre permet d'ajuster un produit individuellement : nom, promo ON/OFF, logo -18, prix, prix barré, prix à l'unité, unité, contenance, code-barres EAN ou suppression.";
+                mkBtn("Suivant : Imprimer →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(11));
+            } else if (step === 11) {
+                badge.textContent = "Étape 11 / " + LABEL_TOUR_TOTAL + " — Impression";
+                msg.textContent = "Tout est prêt ! Cliquez sur « Imprimer » pour ouvrir le panneau de votre imprimante et lancer l'impression.";
                 mkBtn("Terminer", "bg-emerald-500 text-white hover:bg-emerald-600", () => setLabelTourStep(0));
             }
 
@@ -3804,7 +3809,7 @@
             const origPrintClick = $("btnPrintPdfA4").onclick;
             $("btnPrintPdfA4").onclick = function(e) {
                 if (origPrintClick) origPrintClick.call(this, e);
-                if (labelTourStep === 10) {
+                if (labelTourStep === 11) {
                     setLabelTourStep(0);
                 }
             };

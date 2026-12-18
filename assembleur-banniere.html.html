@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assembleur Bannière 6 m — Format 3 images</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --panel-2: #1e222e;
+    --border: #2c3244;
+    --text: #eef1f6;
+    --muted: #9aa4b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  header .subtitle {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-tuto {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    border: 1px solid #fbbf24;
+    color: #fff;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 0.84rem;
+    cursor: pointer;
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+    animation: tutoIdlePulse 2s infinite;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn-tuto:hover {
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    border-color: #fde68a;
+  }
+
+  .btn-tuto.active-tour {
+    animation: none;
+    background: #334155;
+    border-color: #64748b;
+  }
+
+  @keyframes tutoIdlePulse {
+    0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); transform: scale(1); }
+    50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); transform: scale(1.04); }
+    100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); transform: scale(1); }
+  }
+
+  .spec-badge {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+
+  .spec-badge strong { color: #fff; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 345px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 0.98rem;
+    font-weight: 650;
+  }
+
+  /* Prompt IA bar */
+  .prompt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #121826;
+    border: 1px solid #2a3b5c;
+  }
+
+  .prompt-bar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .prompt-bar-left label {
+    font-size: 0.83rem;
+    font-weight: 650;
+    color: #93c5fd;
+    white-space: nowrap;
+  }
+
+  .prompt-bar-left input {
+    flex: 1;
+    min-width: 180px;
+    padding: 7px 10px;
+    font-size: 0.84rem;
+  }
+
+  .btn-copy-prompt {
+    background: #10b981;
+    border-color: #10b981;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .btn-copy-prompt:hover:not(:disabled) {
+    background: #059669;
+    border-color: #059669;
+  }
+
+  .prompt-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-copy-prompt-full {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .btn-copy-prompt-full:hover:not(:disabled) {
+    background: #4f46e5;
+    border-color: #4f46e5;
+  }
+
+  /* Dropzone */
+  .dropzone {
+    border: 2px dashed #3b4661;
+    border-radius: var(--radius);
+    background: #12151d;
+    padding: 26px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent);
+    background: rgba(59, 130, 246, 0.08);
+  }
+
+  .dropzone .icon {
+    font-size: 2rem;
+    margin-bottom: 6px;
+  }
+
+  .dropzone p {
+    margin: 4px 0;
+  }
+
+  .dropzone .hint {
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .drop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  button, .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+
+  button:hover:not(:disabled) {
+    background: #282e3f;
+    border-color: #46506b;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 650;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-export {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+
+  .btn-print {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+    background: #1e293b;
+    border-color: #475569;
+    color: #f1f5f9;
+  }
+
+  .btn-print:hover:not(:disabled) {
+    background: #334155;
+    border-color: #64748b;
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    border-radius: 6px;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: var(--danger);
+    color: #fecaca;
+  }
+
+  /* Quick formula info */
+  .info-bar {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    background: #121826;
+    border: 1px solid #24324d;
+    font-size: 0.83rem;
+    color: #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .info-bar strong { color: #93c5fd; }
+  .info-bar code {
+    color: #e2e8f0;
+    background: #1e293b;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+
+  /* Fixed mode box */
+  .mode-box {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-radius: 9px;
+    padding: 11px 12px;
+    margin-bottom: 14px;
+    font-size: 0.83rem;
+  }
+
+  .mode-box-title {
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .mode-box-sub {
+    color: #cbd5e1;
+    font-size: 0.77rem;
+    line-height: 1.45;
+  }
+
+  /* Preview Banner */
+  .preview-shell {
+    background: #0c0e13;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 14px 10px;
+    overflow-x: auto;
+  }
+
+  .ruler {
+    position: relative;
+    height: 22px;
+    width: 100%;
+    min-width: 680px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #475569;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .ruler-tick {
+    position: absolute;
+    bottom: 0;
+    transform: translateX(-50%);
+    border-left: 1px solid #64748b;
+    height: 8px;
+  }
+
+  .ruler-tick.major {
+    height: 12px;
+    border-left-color: #cbd5e1;
+  }
+
+  .ruler-tick span {
+    position: absolute;
+    top: -12px;
+    left: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .ruler-tick.edge-left span { transform: translateX(0); }
+  .ruler-tick.edge-right span { transform: translateX(-100%); }
+
+  .banner-viewport {
+    position: relative;
+    width: 100%;
+    min-width: 680px;
+    aspect-ratio: 6000 / 594;
+    background: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .banner-slot {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .banner-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  .banner-slot-label {
+    position: absolute;
+    bottom: 2px;
+    left: 3px;
+    background: rgba(0, 0, 0, 0.68);
+    color: #fff;
+    font-size: 0.62rem;
+    padding: 1px 5px;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .banner-empty-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #f8fafc;
+  }
+
+  .banner-empty-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px dashed #94a3b8;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    padding: 2px 6px;
+    text-align: center;
+    background: repeating-linear-gradient(
+      45deg,
+      #f8fafc,
+      #f8fafc 10px,
+      #eef2f6 10px,
+      #eef2f6 20px
+    );
+  }
+
+  .banner-empty-slot:last-child { border-right: none; }
+  .banner-empty-slot span {
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: #64748b;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .stat-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-val {
+    font-size: 0.96rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .status-ok { color: var(--ok); }
+  .status-warn { color: var(--warn); }
+  .status-bad { color: var(--danger); }
+
+  .alert {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .alert-warn {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+  }
+
+  .alert-ok {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #bbf7d0;
+  }
+
+  /* Thumbnails list */
+  .thumbs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .thumb-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: grab;
+    transition: border-color 0.15s, transform 0.12s;
+    user-select: none;
+  }
+
+  .thumb-card:active { cursor: grabbing; }
+  .thumb-card.dragging { opacity: 0.4; }
+  .thumb-card.drag-target { border-color: var(--accent); transform: scale(1.02); }
+
+  .thumb-img-wrap {
+    position: relative;
+    aspect-ratio: 1000 / 297;
+    background: #0c0e13;
+    overflow: hidden;
+  }
+
+  .thumb-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .thumb-index {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .thumb-body {
+    padding: 8px 9px;
+  }
+
+  .thumb-name {
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thumb-meta {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin: 2px 0 7px;
+  }
+
+  .thumb-btns {
+    display: flex;
+    gap: 4px;
+    justify-content: space-between;
+  }
+
+  /* Sidebar controls */
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #d6dde8;
+  }
+
+  .field .sub {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    background: #12151d;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 0.88rem;
+    font-family: inherit;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .checkbox-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #12151d;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    cursor: pointer;
+    font-size: 0.84rem;
+  }
+
+  .two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .progress-wrap {
+    margin: 0 0 14px;
+    display: none;
+  }
+
+  .progress-bar-bg {
+    height: 8px;
+    background: #12151d;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.15s;
+  }
+
+  .progress-text {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 5px;
+    text-align: center;
+  }
+
+  /* Tour highlight & blinking */
+  .tour-blink {
+    position: relative;
+    z-index: 60 !important;
+    animation: tourStepBlink 1.1s infinite ease-in-out !important;
+  }
+
+  @keyframes tourStepBlink {
+    0%, 100% {
+      box-shadow: 0 0 0 3px #f59e0b, 0 0 0 8px rgba(245, 158, 11, 0.35);
+      transform: scale(1);
+    }
+    50% {
+      box-shadow: 0 0 0 5px #fde047, 0 0 22px 10px rgba(245, 158, 11, 0.55);
+      transform: scale(1.04);
+    }
+  }
+
+  /* Floating tour bubble */
+  .tour-bubble {
+    position: fixed;
+    z-index: 90;
+    max-width: 310px;
+    background: #1e293b;
+    border: 2px solid #f59e0b;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    font-size: 0.86rem;
+    line-height: 1.4;
+    display: none;
+    animation: bubbleFadeIn 0.2s ease-out;
+  }
+
+  .tour-bubble.show {
+    display: block;
+  }
+
+  @keyframes bubbleFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tour-bubble-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+
+  .tour-step-tag {
+    background: #f59e0b;
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .tour-close {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1rem;
+    padding: 0 4px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .tour-close:hover {
+    color: #fff;
+    background: transparent;
+  }
+
+  .tour-bubble-msg {
+    color: #f1f5f9;
+    font-weight: 500;
+  }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #bannerPrintOnly {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      margin: 5mm;
+    }
+    body > :not(#bannerPrintOnly) {
+      display: none !important;
+    }
+    #bannerPrintOnly {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 100vh;
+      background: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    #bannerPrintOnly img {
+      max-width: 100%;
+      max-height: 100vh;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Assembleur de bannière 6 m — Format 3 images</h1>
+      <p class="subtitle">Générez 3 images de 3 636 × 1 080 pixels via l'IA de votre choix, puis déposez-les ici pour créer votre bannière de 6 mètres prête à imprimer.</p>
+    </div>
+    <div class="header-right">
+      <button type="button" class="btn-tuto" id="btnTuto">✨ Comment ça marche ?</button>
+      <div class="spec-badge" id="specBadge">
+        PDF : <strong>5 999,84 × 594,00 mm</strong> • UserUnit <strong>1,18107</strong>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- COLONNE GAUCHE -->
+    <div>
+      <!-- ZONE DE DEPOT -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Générez puis déposez vos 3 images (PNG, JPG, WEBP, SVG)</span>
+          <button class="btn-sm" id="btnClear" disabled>Tout vider</button>
+        </div>
+
+        <div class="prompt-bar">
+          <div class="prompt-bar-left">
+            <label for="themeInput">Thème :</label>
+            <input type="text" id="themeInput" placeholder="Saisissez le thème (ex : Noël, Pâques, Halloween, Boulangerie…)">
+          </div>
+          <div class="prompt-btns">
+            <button type="button" class="btn-copy-prompt" id="btnCopyPrompt">📋 Prompt IA (éco d'encre)</button>
+            <button type="button" class="btn-copy-prompt-full" id="btnCopyPromptFull">🎨 Prompt IA (sans éco d'encre)</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="icon">📂</div>
+          <p><strong>Glissez-déposez vos 3 images ici</strong> ou cliquez pour les sélectionner</p>
+          <p class="hint">Les fichiers sont triés naturellement (1, 2, 3) puis réorganisables par glisser-déposer.</p>
+          <div class="drop-actions">
+            <button type="button" class="btn-primary" id="btnPick">Choisir des images…</button>
+            <button type="button" id="btnDemo">Charger 3 tuiles de démo (3636×1080)</button>
+          </div>
+          <input type="file" id="fileInput" multiple accept="image/*,.svg" hidden>
+        </div>
+
+        <div class="info-bar">
+          <div>
+            <strong>Format cible d'une image (1/3 de 6 m) :</strong>
+            <code>3 636 × 1 080 px</code> •
+            <strong>2 000 × 594 mm</strong> (200 × 59,4 cm) •
+            ratio <strong>3,37:1</strong> (1000:297)
+          </div>
+          <button type="button" class="btn-sm" id="btnCopyDim" title="Copier 3636x1080">Copier « 3636×1080 »</button>
+        </div>
+      </div>
+
+      <!-- APERCU BANNIERE -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Aperçu de la bannière (<span id="previewDimTitle">6 000 × 594 mm</span>)</span>
+          <span id="placedCountBadge" style="font-size:0.8rem; color:var(--muted);">0 / 3 images placées</span>
+        </div>
+
+        <div class="preview-shell">
+          <div class="ruler" id="ruler"></div>
+          <div class="banner-viewport" id="bannerViewport"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Longueur naturelle</div>
+            <div class="stat-val" id="statNatural">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Déformation H</div>
+            <div class="stat-val" id="statScale">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Netteté min.</div>
+            <div class="stat-val" id="statDpi">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Tuiles posées</div>
+            <div class="stat-val" id="statTiles">0 / 3</div>
+          </div>
+        </div>
+
+        <div id="statusAlert"></div>
+      </div>
+
+      <!-- LISTE / REORGANISATION -->
+      <div class="card" id="listCard" style="display:none;">
+        <div class="card-title">
+          <span>3. Ordre des images (glissez une carte pour déplacer)</span>
+          <span style="font-size:0.78rem; color:var(--muted);" id="listCount"></span>
+        </div>
+        <div class="thumbs-grid" id="thumbsGrid"></div>
+      </div>
+    </div>
+
+    <!-- COLONNE DROITE (EXPORT EN HAUT + REGLAGES ESSENTIELS) -->
+    <div>
+      <div class="card" style="position: sticky; top: 18px;">
+        <div class="card-title">Export PDF & Réglages</div>
+
+        <!-- BOUTON EXPORTER TOUT EN HAUT -->
+        <button class="btn-primary btn-export" id="btnExport" disabled>
+          Exporter le PDF 6 m
+        </button>
+
+        <button type="button" class="btn-print" id="btnPrint">
+          🖨️ Imprimer
+        </button>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text" id="progressText">Préparation…</div>
+        </div>
+
+        <!-- MODE FIXE (NON MODIFIABLE) -->
+        <div class="mode-box">
+          <div class="mode-box-title">3 cases égales — Recadrage auto (0 % déformation)</div>
+          <div class="mode-box-sub" id="modeBoxSub">
+            Résolution cible : <strong>3 636 × 1 080 px</strong> (200 × 59,4 cm par image) •
+            Images collées (0 mm) • Qualité JPEG : <strong>95 %</strong>
+          </div>
+        </div>
+
+        <!-- REPETER EN BOUCLE -->
+        <div class="field">
+          <label class="checkbox-opt">
+            <input type="checkbox" id="chkRepeat">
+            <span><strong>Répéter en boucle</strong> jusqu'à remplir les 3 cases (6 m)</span>
+          </label>
+          <span class="sub">Pratique si tu n'as que 1 ou 2 visuels à enchaîner sur le rouleau.</span>
+        </div>
+
+        <!-- HAUTEUR RENDU SVG -->
+        <div class="field">
+          <label for="svgHeightPx">Hauteur rendu SVG</label>
+          <select id="svgHeightPx">
+            <option value="1800">1 800 px (~77 DPI)</option>
+            <option value="2400" selected>2 400 px (~103 DPI)</option>
+            <option value="3200">3 200 px (~137 DPI)</option>
+          </select>
+        </div>
+
+        <!-- FORMAT PDF DE SORTIE -->
+        <div class="field">
+          <label for="presetSelect">Format PDF de sortie</label>
+          <select id="presetSelect">
+            <option value="superu" selected>Exact modèle Super U (6 000 × 594 mm)</option>
+            <option value="custom">Dimensions personnalisées (mm)</option>
+          </select>
+        </div>
+
+        <div class="two-cols" id="customDimRow" style="display:none;">
+          <div class="field">
+            <label for="customW">Longueur (mm)</label>
+            <input type="number" id="customW" min="200" max="20000" step="1" value="6000">
+          </div>
+          <div class="field">
+            <label for="customH">Hauteur / laize (mm)</label>
+            <input type="number" id="customH" min="100" max="5000" step="1" value="594">
+          </div>
+        </div>
+
+        <!-- NOM DU FICHIER -->
+        <div class="field" style="margin-bottom:0;">
+          <label for="outName">Nom du fichier PDF exporté</label>
+          <input type="text" id="outName" value="Banniere_SuperU_594x6000.pdf">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tour-bubble" id="tourBubble" role="dialog" aria-live="polite">
+  <div class="tour-bubble-head">
+    <span class="tour-step-tag" id="tourStepTag">Étape 1 / 4</span>
+    <button type="button" class="tour-close" id="tourClose" title="Fermer le tuto">✕</button>
+  </div>
+  <div class="tour-bubble-msg" id="tourBubbleMsg"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="bannerPrintOnly"><img id="bannerPrintImg" alt="Banderole"></div>
+
+<script>
+(() => {
+  // ============================================================================
+  // CONSTANTES FIXES (MODE 3 CASES EGALES, 3636x1080, 0 MM, FOND BLANC, 95 %)
+  // ============================================================================
+  const MM_PER_INCH = 25.4;
+  const PT_PER_INCH = 72.0;
+  const MAX_CANVAS_DIM = 8192;
+  const TARGET_SLOTS = 3;
+  const JPEG_QUALITY = 0.95;
+  const BG_HEX = '#FFFFFF';
+
+  const EXACT_MEDIA_W = 14400.0;
+  const EXACT_MEDIA_H = 1425.63;
+  const EXACT_USER_UNIT = 1.18107;
+  const EXACT_MODEL = {
+    widthMm: (EXACT_MEDIA_W * EXACT_USER_UNIT / PT_PER_INCH) * MM_PER_INCH,  // 5999.8356 mm
+    heightMm: (EXACT_MEDIA_H * EXACT_USER_UNIT / PT_PER_INCH) * MM_PER_INCH, // 593.9962 mm
+    mediaW: EXACT_MEDIA_W,
+    mediaH: EXACT_MEDIA_H,
+    userUnit: EXACT_USER_UNIT,
+  };
+
+  // ============================================================================
+  // ETAT
+  // ============================================================================
+  let nextId = 1;
+  let items = [];
+  let dragItemId = null;
+
+  // ============================================================================
+  // REFERENCES DOM
+  // ============================================================================
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const btnPick = document.getElementById('btnPick');
+  const btnDemo = document.getElementById('btnDemo');
+  const btnClear = document.getElementById('btnClear');
+  const btnCopyDim = document.getElementById('btnCopyDim');
+  const btnExport = document.getElementById('btnExport');
+  const rulerEl = document.getElementById('ruler');
+  const viewportEl = document.getElementById('bannerViewport');
+  const thumbsGrid = document.getElementById('thumbsGrid');
+  const listCard = document.getElementById('listCard');
+  const listCount = document.getElementById('listCount');
+  const placedCountBadge = document.getElementById('placedCountBadge');
+  const previewDimTitle = document.getElementById('previewDimTitle');
+  const specBadge = document.getElementById('specBadge');
+  const modeBoxSub = document.getElementById('modeBoxSub');
+  const statNatural = document.getElementById('statNatural');
+  const statScale = document.getElementById('statScale');
+  const statDpi = document.getElementById('statDpi');
+  const statTiles = document.getElementById('statTiles');
+  const statusAlert = document.getElementById('statusAlert');
+  const chkRepeat = document.getElementById('chkRepeat');
+  const svgHeightSelect = document.getElementById('svgHeightPx');
+  const presetSelect = document.getElementById('presetSelect');
+  const customDimRow = document.getElementById('customDimRow');
+  const customWInput = document.getElementById('customW');
+  const customHInput = document.getElementById('customH');
+  const outNameInput = document.getElementById('outName');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const toastEl = document.getElementById('toast');
+  const btnTuto = document.getElementById('btnTuto');
+  const btnCopyPrompt = document.getElementById('btnCopyPrompt');
+  const btnCopyPromptFull = document.getElementById('btnCopyPromptFull');
+  const themeInput = document.getElementById('themeInput');
+  const tourBubble = document.getElementById('tourBubble');
+  const tourStepTag = document.getElementById('tourStepTag');
+  const tourBubbleMsg = document.getElementById('tourBubbleMsg');
+  const tourClose = document.getElementById('tourClose');
+  const btnPrint = document.getElementById('btnPrint');
+  const bannerPrintImg = document.getElementById('bannerPrintImg');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getPdfSpec() {
+    if (presetSelect.value === 'superu') {
+      return { ...EXACT_MODEL, isExact: true };
+    }
+    const wMm = Math.max(200, Math.min(20000, parseFloat(customWInput.value) || 6000));
+    const hMm = Math.max(100, Math.min(5000, parseFloat(customHInput.value) || 594));
+    const rawWPt = (wMm / MM_PER_INCH) * PT_PER_INCH;
+    const rawHPt = (hMm / MM_PER_INCH) * PT_PER_INCH;
+    const maxRaw = Math.max(rawWPt, rawHPt);
+    const userUnit = maxRaw > 14400 ? +(maxRaw / 14400).toFixed(5) : 1.0;
+    const mediaW = +(rawWPt / userUnit).toFixed(2);
+    const mediaH = +(rawHPt / userUnit).toFixed(2);
+    const realWMm = (mediaW * userUnit / PT_PER_INCH) * MM_PER_INCH;
+    const realHMm = (mediaH * userUnit / PT_PER_INCH) * MM_PER_INCH;
+    return {
+      widthMm: realWMm,
+      heightMm: realHMm,
+      mediaW,
+      mediaH,
+      userUnit,
+      isExact: false,
+    };
+  }
+
+  function getRecommendedTilePx(spec) {
+    const slotW = spec.widthMm / TARGET_SLOTS;
+    const wPx = Math.round(1080 * (slotW / spec.heightMm));
+    return { wPx, hPx: 1080, slotWMm: slotW, slotHMm: spec.heightMm };
+  }
+
+  function fmtFr(n, digits = 2) {
+    return n.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function fmtPdf(n) {
+    return Number(n.toFixed(4)).toString();
+  }
+
+  // ============================================================================
+  // LECTURE DES IMAGES (PNG, JPG, WEBP, SVG)
+  // ============================================================================
+  function parseSvgDimensions(svgText) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(svgText, 'image/svg+xml');
+    const svg = doc.querySelector('svg');
+    if (!svg) return null;
+
+    let vbW = 0, vbH = 0;
+    const vb = svg.getAttribute('viewBox');
+    if (vb) {
+      const parts = vb.trim().split(/[\s,]+/).map(Number);
+      if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+        vbW = parts[2];
+        vbH = parts[3];
+      }
+    }
+    const wAttr = parseFloat((svg.getAttribute('width') || '').replace(/[^\d.]/g, ''));
+    const hAttr = parseFloat((svg.getAttribute('height') || '').replace(/[^\d.]/g, ''));
+    const isPctW = (svg.getAttribute('width') || '').includes('%');
+    const isPctH = (svg.getAttribute('height') || '').includes('%');
+
+    let width = (!isPctW && wAttr > 0) ? wAttr : vbW;
+    let height = (!isPctH && hAttr > 0) ? hAttr : vbH;
+    if (!(width > 0 && height > 0)) {
+      width = 3636;
+      height = 1080;
+    }
+    if (!vb && width > 0 && height > 0) {
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    }
+    return {
+      width,
+      height,
+      serialized: new XMLSerializer().serializeToString(svg),
+    };
+  }
+
+  function loadImageFromUrl(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Impossible de décoder cette image.'));
+      img.src = url;
+    });
+  }
+
+  async function ingestFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => {
+      const t = (f.type || '').toLowerCase();
+      const n = f.name.toLowerCase();
+      return t.startsWith('image/') || n.endsWith('.svg') || n.endsWith('.png') || n.endsWith('.jpg') || n.endsWith('.jpeg') || n.endsWith('.webp');
+    });
+
+    if (!files.length) {
+      showToast('Aucun fichier image reconnu.');
+      return;
+    }
+
+    files.sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' }));
+
+    let added = 0;
+    const failed = [];
+    for (const file of files) {
+      try {
+        const isSvg = (file.type === 'image/svg+xml') || file.name.toLowerCase().endsWith('.svg');
+        if (isSvg) {
+          const text = await file.text();
+          const parsed = parseSvgDimensions(text);
+          if (!parsed) throw new Error('SVG invalide');
+          const blob = new Blob([parsed.serialized], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          await loadImageFromUrl(url);
+          items.push({
+            id: nextId++,
+            name: file.name,
+            file,
+            url,
+            width: parsed.width,
+            height: parsed.height,
+            isSvg: true,
+          });
+        } else {
+          const url = URL.createObjectURL(file);
+          const img = await loadImageFromUrl(url);
+          items.push({
+            id: nextId++,
+            name: file.name,
+            file,
+            url,
+            width: img.naturalWidth || 3636,
+            height: img.naturalHeight || 1080,
+            isSvg: false,
+          });
+        }
+        added++;
+      } catch (err) {
+        console.error(err);
+        failed.push(file.name);
+      }
+    }
+
+    if (added) showToast(`${added} image${added > 1 ? 's' : ''} ajoutée${added > 1 ? 's' : ''}.`);
+    if (failed.length) showToast(`Échec sur : ${failed.join(', ')}`);
+    renderAll();
+  }
+
+  async function loadDemoTiles() {
+    const spec = getPdfSpec();
+    const rec = getRecommendedTilePx(spec);
+    const tileW = Math.min(4096, Math.max(400, rec.wPx));
+    const tileH = rec.hPx;
+
+    const palette = [
+      { title: 'SUPER U', bg1: '#dc2626', bg2: '#991b1b', accent: '#fde047' },
+      { title: 'Joyeux Noël !', bg1: '#15803d', bg2: '#14532d', accent: '#fef08a' },
+      { title: 'Joyeuses Fêtes !', bg1: '#1d4ed8', bg2: '#1e3a8a', accent: '#93c5fd' },
+    ];
+
+    for (let i = 0; i < TARGET_SLOTS; i++) {
+      const t = palette[i % palette.length];
+      const canvas = document.createElement('canvas');
+      canvas.width = tileW;
+      canvas.height = tileH;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, tileW, tileH);
+      grad.addColorStop(0, t.bg1);
+      grad.addColorStop(1, t.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, tileW, tileH);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(42, 42, tileW - 84, tileH - 84);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.arc(tileW * 0.1, tileH * 0.25, 160, 0, Math.PI * 2);
+      ctx.arc(tileW * 0.9, tileH * 0.75, 185, 0, Math.PI * 2);
+      ctx.fill();
+
+      const titleSize = Math.round(Math.min(165, tileW * 0.055));
+      ctx.fillStyle = t.accent;
+      ctx.font = `bold ${titleSize}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${t.title} — ${i + 1}/${TARGET_SLOTS}`, tileW / 2, tileH * 0.44);
+
+      const subSize = Math.round(Math.min(64, tileW * 0.022));
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `600 ${subSize}px system-ui, sans-serif`;
+      ctx.fillText(`Tuile Démo • ${tileW} × ${tileH} px • ${fmtFr(rec.slotWMm / 10, 1)} × ${fmtFr(rec.slotHMm / 10, 1)} cm`, tileW / 2, tileH * 0.60);
+
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+      const url = URL.createObjectURL(blob);
+      const file = new File([blob], `Demo_Tuile_0${i + 1}_${tileW}x${tileH}.jpg`, { type: 'image/jpeg' });
+      items.push({
+        id: nextId++,
+        name: file.name,
+        file,
+        url,
+        width: tileW,
+        height: tileH,
+        isSvg: false,
+      });
+    }
+    showToast(`${TARGET_SLOTS} tuiles de démo (${tileW} × ${tileH} px) chargées !`);
+    renderAll();
+  }
+
+  // ============================================================================
+  // CALCUL DE MISE EN PAGE : 3 CASES EGALES, RECADRAGE AUTO (0 % DEFORMATION)
+  // ============================================================================
+  function computeLayout(spec) {
+    const repeat = chkRepeat.checked;
+    const targetWMm = spec.widthMm;
+    const targetHMm = spec.heightMm;
+
+    if (!items.length) {
+      return {
+        placements: [],
+        naturalTotalMm: 0,
+        minDpi: 0,
+        maxCropPct: 0,
+        tileCount: 0,
+      };
+    }
+
+    const baseTiles = items.map(it => ({
+      item: it,
+      natWMm: targetHMm * (it.width / it.height),
+    }));
+
+    let sequence = [];
+    if (repeat) {
+      for (let i = 0; i < TARGET_SLOTS; i++) {
+        sequence.push(baseTiles[i % baseTiles.length]);
+      }
+    } else {
+      sequence = [...baseTiles];
+    }
+
+    const naturalTotalMm = sequence.reduce((acc, s) => acc + s.natWMm, 0);
+    const slotWMm = targetWMm / sequence.length;
+    const placements = [];
+    let minDpi = Infinity;
+    let maxCropPct = 0;
+    const svgH = parseInt(svgHeightSelect.value, 10) || 2400;
+
+    for (let i = 0; i < sequence.length; i++) {
+      const s = sequence[i];
+      const curX = i * slotWMm;
+      const imgAspect = s.item.width / s.item.height;
+      const slotAspect = slotWMm / targetHMm;
+
+      let drawWMm, drawHMm, drawXMm, drawYMm, cropPct;
+      if (imgAspect > slotAspect) {
+        drawHMm = targetHMm;
+        drawWMm = targetHMm * imgAspect;
+        drawXMm = curX - (drawWMm - slotWMm) / 2;
+        drawYMm = 0;
+        cropPct = (1 - slotAspect / imgAspect) * 100;
+      } else {
+        drawWMm = slotWMm;
+        drawHMm = slotWMm / imgAspect;
+        drawXMm = curX;
+        drawYMm = -(drawHMm - targetHMm) / 2;
+        cropPct = (1 - imgAspect / slotAspect) * 100;
+      }
+      maxCropPct = Math.max(maxCropPct, cropPct);
+
+      placements.push({
+        item: s.item,
+        slotXMm: curX,
+        slotWMm,
+        slotHMm: targetHMm,
+        drawXMm,
+        drawYMm,
+        drawWMm,
+        drawHMm,
+      });
+
+      const effWpx = s.item.isSvg ? Math.min(MAX_CANVAS_DIM, svgH * imgAspect) : s.item.width;
+      const effHpx = s.item.isSvg ? svgH : s.item.height;
+      const dpiX = effWpx / (drawWMm / MM_PER_INCH);
+      const dpiY = effHpx / (drawHMm / MM_PER_INCH);
+      minDpi = Math.min(minDpi, dpiX, dpiY);
+    }
+
+    return {
+      placements,
+      naturalTotalMm,
+      minDpi: isFinite(minDpi) ? minDpi : 0,
+      maxCropPct,
+      tileCount: placements.length,
+    };
+  }
+
+  // ============================================================================
+  // RENDU UI
+  // ============================================================================
+  function renderRuler(spec) {
+    rulerEl.innerHTML = '';
+    const slotW = spec.widthMm / TARGET_SLOTS;
+
+    for (let i = 0; i <= TARGET_SLOTS; i++) {
+      const m = (i * slotW) / 1000;
+      const pct = (i / TARGET_SLOTS) * 100;
+      const tick = document.createElement('div');
+      tick.className = 'ruler-tick major';
+      tick.style.left = pct + '%';
+      if (i === 0) tick.classList.add('edge-left');
+      if (i === TARGET_SLOTS) tick.classList.add('edge-right');
+      const lbl = document.createElement('span');
+      const rounded = Math.round(m * 100) / 100;
+      lbl.textContent = (Math.abs(rounded - Math.round(rounded)) < 0.01 ? Math.round(rounded) : rounded.toFixed(1).replace('.', ',')) + ' m';
+      tick.appendChild(lbl);
+      rulerEl.appendChild(tick);
+
+      if (i < TARGET_SLOTS) {
+        const sub = document.createElement('div');
+        sub.className = 'ruler-tick';
+        sub.style.left = ((i + 0.5) / TARGET_SLOTS) * 100 + '%';
+        rulerEl.appendChild(sub);
+      }
+    }
+  }
+
+  function renderAll() {
+    const spec = getPdfSpec();
+    const rec = getRecommendedTilePx(spec);
+    const layout = computeLayout(spec);
+
+    customDimRow.style.display = presetSelect.value === 'custom' ? 'grid' : 'none';
+
+    const wDisp = Math.round(spec.widthMm).toLocaleString('fr-FR');
+    const hDisp = Math.round(spec.heightMm).toLocaleString('fr-FR');
+    previewDimTitle.textContent = `${wDisp} × ${hDisp} mm`;
+    specBadge.innerHTML = `PDF : <strong>${fmtFr(spec.widthMm)} × ${fmtFr(spec.heightMm)} mm</strong> • UserUnit <strong>${fmtFr(spec.userUnit, 5)}</strong>`;
+    modeBoxSub.innerHTML =
+      `Résolution cible : <strong>${rec.wPx.toLocaleString('fr-FR')} × ${rec.hPx.toLocaleString('fr-FR')} px</strong> ` +
+      `(${fmtFr(rec.slotWMm / 10, 1)} × ${fmtFr(rec.slotHMm / 10, 1)} cm par image) • ` +
+      `Images collées (0 mm) • Qualité JPEG : <strong>95 %</strong>`;
+
+    btnDemo.textContent = `Charger 3 tuiles de démo (${rec.wPx}×${rec.hPx})`;
+    btnCopyDim.textContent = `Copier « ${rec.wPx}×${rec.hPx} »`;
+
+    viewportEl.style.aspectRatio = `${spec.widthMm} / ${spec.heightMm}`;
+    renderRuler(spec);
+
+    // Aperçu bandeau
+    viewportEl.innerHTML = '';
+    if (!items.length) {
+      const emptyGrid = document.createElement('div');
+      emptyGrid.className = 'banner-empty-grid';
+      for (let i = 1; i <= TARGET_SLOTS; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'banner-empty-slot';
+        cell.innerHTML = `Image ${i}/${TARGET_SLOTS}<span>${fmtFr(rec.slotWMm / 10, 0)} × ${fmtFr(rec.slotHMm / 10, 1)} cm • ${rec.wPx}×${rec.hPx} px</span>`;
+        emptyGrid.appendChild(cell);
+      }
+      viewportEl.appendChild(emptyGrid);
+    } else {
+      layout.placements.forEach((p, idx) => {
+        const slot = document.createElement('div');
+        slot.className = 'banner-slot';
+        slot.style.left = (p.slotXMm / spec.widthMm) * 100 + '%';
+        slot.style.width = (p.slotWMm / spec.widthMm) * 100 + '%';
+
+        const img = document.createElement('img');
+        img.src = p.item.url;
+        img.alt = p.item.name;
+        slot.appendChild(img);
+
+        const tag = document.createElement('div');
+        tag.className = 'banner-slot-label';
+        tag.textContent = `#${idx + 1}`;
+        slot.appendChild(tag);
+
+        viewportEl.appendChild(slot);
+      });
+    }
+
+    // Stats & alertes
+    btnClear.disabled = items.length === 0;
+    btnExport.disabled = items.length === 0;
+    btnExport.textContent = items.length
+      ? `Exporter le PDF (${wDisp} × ${hDisp} mm)`
+      : `Exporter le PDF ${fmtFr(spec.widthMm / 1000, 0)} m`;
+
+    placedCountBadge.textContent = `${layout.tileCount} / ${TARGET_SLOTS} image${layout.tileCount > 1 ? 's' : ''} placée${layout.tileCount > 1 ? 's' : ''}`;
+    statTiles.textContent = `${layout.tileCount} / ${TARGET_SLOTS}` + (items.length && layout.tileCount !== items.length ? ` (${items.length} u.)` : '');
+
+    if (!items.length) {
+      statNatural.textContent = '—';
+      statScale.textContent = '—';
+      statScale.className = 'stat-val';
+      statDpi.textContent = '—';
+      statDpi.className = 'stat-val';
+      statusAlert.innerHTML = '';
+    } else {
+      statNatural.textContent = `${fmtFr(layout.naturalTotalMm / 1000, 2)} m`;
+      statScale.textContent = '0 % (recadré)';
+      statScale.className = 'stat-val ' + (layout.maxCropPct <= 3 ? 'status-ok' : layout.maxCropPct <= 14 ? 'status-warn' : 'status-bad');
+
+      statDpi.textContent = `${Math.round(layout.minDpi)} DPI`;
+      statDpi.className = 'stat-val ' + (layout.minDpi >= 70 ? 'status-ok' : layout.minDpi >= 40 ? 'status-warn' : 'status-bad');
+
+      if (layout.tileCount !== TARGET_SLOTS) {
+        statusAlert.innerHTML = `
+          <div class="alert alert-warn">
+            <span>Tu as actuellement <strong>${layout.tileCount} image${layout.tileCount > 1 ? 's' : ''}</strong> pour les <strong>${TARGET_SLOTS} cases</strong>. Ajoute des fichiers${layout.tileCount < TARGET_SLOTS ? ' ou coche « Répéter en boucle »' : ''}.</span>
+            ${layout.tileCount < TARGET_SLOTS ? '<button type="button" class="btn-sm" id="quickRepeat">Répéter en boucle</button>' : ''}
+          </div>`;
+        const qr = document.getElementById('quickRepeat');
+        if (qr) qr.onclick = () => { chkRepeat.checked = true; renderAll(); };
+      } else if (layout.maxCropPct > 2) {
+        statusAlert.innerHTML = `
+          <div class="alert alert-warn">
+            <span>Au moins une image a un ratio différent de ${rec.wPx}×${rec.hPx} px : recadrage auto max de <strong>${fmtFr(layout.maxCropPct, 1)} %</strong> pour garder 0 % de déformation.</span>
+          </div>`;
+      } else {
+        const dpiNote = layout.minDpi < 60
+          ? ` (netteté ~${Math.round(layout.minDpi)} DPI : généralement propre à distance sur podium, plus doux de très près)`
+          : '';
+        statusAlert.innerHTML = `
+          <div class="alert alert-ok">
+            <span>Prêt pour l'export ! Les ${layout.tileCount} tuiles couvrent proprement ${fmtFr(spec.widthMm / 1000, 2)} m${dpiNote}.</span>
+          </div>`;
+      }
+    }
+
+    // Cartes miniatures
+    listCard.style.display = items.length ? 'block' : 'none';
+    listCount.textContent = `${items.length} fichier${items.length > 1 ? 's' : ''}`;
+    thumbsGrid.innerHTML = '';
+
+    items.forEach((it, idx) => {
+      const natWmm = spec.heightMm * (it.width / it.height);
+      const ratioOk = Math.abs((it.width / it.height) / (rec.slotWMm / rec.slotHMm) - 1) <= 0.02;
+      const card = document.createElement('div');
+      card.className = 'thumb-card';
+      card.draggable = true;
+      card.dataset.id = String(it.id);
+
+      const safeName = escapeHtml(it.name);
+      const sizeText = it.isSvg
+        ? 'SVG vectoriel'
+        : `${Math.round(it.width)}×${Math.round(it.height)} px${ratioOk ? ' ✓' : ''}`;
+
+      card.innerHTML = `
+        <div class="thumb-img-wrap">
+          <img src="${it.url}" alt="">
+          <span class="thumb-index">${idx + 1}</span>
+        </div>
+        <div class="thumb-body">
+          <div class="thumb-name" title="${safeName}">${safeName}</div>
+          <div class="thumb-meta">${sizeText} • ${fmtFr(natWmm / 10, 1)} cm</div>
+          <div class="thumb-btns">
+            <button type="button" class="btn-sm" data-act="left" ${idx === 0 ? 'disabled' : ''} title="Déplacer à gauche">←</button>
+            <button type="button" class="btn-sm" data-act="right" ${idx === items.length - 1 ? 'disabled' : ''} title="Déplacer à droite">→</button>
+            <button type="button" class="btn-sm" data-act="dup" title="Dupliquer cette image">⧉</button>
+            <button type="button" class="btn-sm btn-danger" data-act="del" title="Retirer">✕</button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('[data-act="left"]').onclick = () => moveItem(idx, idx - 1);
+      card.querySelector('[data-act="right"]').onclick = () => moveItem(idx, idx + 1);
+      card.querySelector('[data-act="dup"]').onclick = () => duplicateItem(idx);
+      card.querySelector('[data-act="del"]').onclick = () => deleteItem(idx);
+
+      card.addEventListener('dragstart', e => {
+        dragItemId = it.id;
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(it.id));
+      });
+      card.addEventListener('dragend', () => {
+        dragItemId = null;
+        document.querySelectorAll('.thumb-card').forEach(c => c.classList.remove('dragging', 'drag-target'));
+      });
+      card.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (dragItemId !== null && dragItemId !== it.id) {
+          card.classList.add('drag-target');
+        }
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('drag-target'));
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        card.classList.remove('drag-target');
+        if (dragItemId === null || dragItemId === it.id) return;
+        const fromIdx = items.findIndex(x => x.id === dragItemId);
+        const toIdx = items.findIndex(x => x.id === it.id);
+        if (fromIdx >= 0 && toIdx >= 0) moveItem(fromIdx, toIdx);
+      });
+
+      thumbsGrid.appendChild(card);
+    });
+
+    if (tourStep === 3 && layout.tileCount >= TARGET_SLOTS) {
+      setTourStep(4);
+    } else if (tourStep > 0) {
+      positionTourBubble();
+    }
+  }
+
+  function moveItem(fromIdx, toIdx) {
+    if (toIdx < 0 || toIdx >= items.length || fromIdx === toIdx) return;
+    const [moved] = items.splice(fromIdx, 1);
+    items.splice(toIdx, 0, moved);
+    renderAll();
+  }
+
+  function duplicateItem(idx) {
+    const src = items[idx];
+    const copy = { ...src, id: nextId++ };
+    items.splice(idx + 1, 0, copy);
+    renderAll();
+  }
+
+  function deleteItem(idx) {
+    const [removed] = items.splice(idx, 1);
+    if (removed && !items.some(x => x.url === removed.url)) {
+      URL.revokeObjectURL(removed.url);
+    }
+    renderAll();
+  }
+
+  function clearAll() {
+    const urls = new Set(items.map(x => x.url));
+    urls.forEach(u => URL.revokeObjectURL(u));
+    items = [];
+    renderAll();
+  }
+
+  // ============================================================================
+  // CONVERSION IMAGE -> JPEG RGB BASELINE (95 % FIXE, FOND BLANC)
+  // ============================================================================
+  async function rasterizeToJpegBytes(item, svgHeightPx) {
+    let targetW, targetH;
+    if (item.isSvg) {
+      targetH = svgHeightPx;
+      targetW = Math.round(targetH * (item.width / item.height));
+      if (targetW > MAX_CANVAS_DIM) {
+        const s = MAX_CANVAS_DIM / targetW;
+        targetW = MAX_CANVAS_DIM;
+        targetH = Math.max(1, Math.round(targetH * s));
+      }
+    } else {
+      targetW = Math.round(item.width);
+      targetH = Math.round(item.height);
+      const maxDim = Math.max(targetW, targetH);
+      if (maxDim > MAX_CANVAS_DIM) {
+        const s = MAX_CANVAS_DIM / maxDim;
+        targetW = Math.max(1, Math.round(targetW * s));
+        targetH = Math.max(1, Math.round(targetH * s));
+      }
+    }
+
+    const img = await loadImageFromUrl(item.url);
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = BG_HEX;
+    ctx.fillRect(0, 0, targetW, targetH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Échec conversion JPEG'))), 'image/jpeg', JPEG_QUALITY);
+    });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    return { bytes, width: targetW, height: targetH };
+  }
+
+  // ============================================================================
+  // GENERATEUR PDF 1.6 NATIF EN JAVASCRIPT PUR (XREF 20 OCTETS STRICTS)
+  // ============================================================================
+  
+  function buildPdf16Bytes(spec, layout, uniqueImagesMap) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    let byteOffset = 0;
+
+    function pushBytes(u8) {
+      chunks.push(u8);
+      byteOffset += u8.length;
+    }
+    function pushStr(str) {
+      pushBytes(encoder.encode(str));
+    }
+
+    const offsets = {};
+
+    pushStr('%PDF-1.6\r\n');
+    pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0D, 0x0A]));
+
+    const uniqueUrls = Array.from(uniqueImagesMap.keys());
+    const urlToResName = new Map();
+    const urlToObjId = new Map();
+    let curObjId = 5;
+    uniqueUrls.forEach((url, idx) => {
+      urlToResName.set(url, `Im${idx}`);
+      urlToObjId.set(url, curObjId++);
+    });
+    const infoObjId = curObjId;
+    const totalObjs = infoObjId + 1;
+
+    offsets[1] = byteOffset;
+    pushStr('1 0 obj\r\n<< /Type /Catalog /Pages 2 0 R >>\r\nendobj\r\n');
+
+    offsets[2] = byteOffset;
+    pushStr('2 0 obj\r\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\r\nendobj\r\n');
+
+    const xObjDictEntries = uniqueUrls
+      .map(url => `/${urlToResName.get(url)} ${urlToObjId.get(url)} 0 R`)
+      .join(' ');
+    const userUnitEntry = spec.userUnit > 1 ? ` /UserUnit ${spec.userUnit}` : '';
+
+    offsets[3] = byteOffset;
+    pushStr(
+      `3 0 obj\r\n` +
+      `<< /Type /Page /Parent 2 0 R ` +
+      `/MediaBox [0 0 ${fmtPdf(spec.mediaW)} ${fmtPdf(spec.mediaH)}] ` +
+      `/CropBox [0 0 ${fmtPdf(spec.mediaW)} ${fmtPdf(spec.mediaH)}]` +
+      `${userUnitEntry} ` +
+      `/Resources << /XObject << ${xObjDictEntries} >> >> ` +
+      `/Contents 4 0 R >>\r\n` +
+      `endobj\r\n`
+    );
+
+    const scaleX = spec.mediaW / spec.widthMm;
+    const scaleY = spec.mediaH / spec.heightMm;
+    const ops = [];
+    ops.push('1.0000 1.0000 1.0000 rg');
+    ops.push(`0 0 ${fmtPdf(spec.mediaW)} ${fmtPdf(spec.mediaH)} re f`);
+    ops.push('q');
+    ops.push(`0 0 ${fmtPdf(spec.mediaW)} ${fmtPdf(spec.mediaH)} re W n`);
+
+    for (const p of layout.placements) {
+      const resName = urlToResName.get(p.item.url);
+      const sX = p.slotXMm * scaleX;
+      const sW = p.slotWMm * scaleX;
+      const sH = p.slotHMm * scaleY;
+      const dX = p.drawXMm * scaleX;
+      const dY = p.drawYMm * scaleY;
+      const dW = p.drawWMm * scaleX;
+      const dH = p.drawHMm * scaleY;
+      ops.push(`q ${fmtPdf(sX)} 0 ${fmtPdf(sW)} ${fmtPdf(sH)} re W n ${fmtPdf(dW)} 0 0 ${fmtPdf(dH)} ${fmtPdf(dX)} ${fmtPdf(dY)} cm /${resName} Do Q`);
+    }
+    ops.push('Q');
+    const contentBytes = encoder.encode(ops.join('\n') + '\n');
+
+    offsets[4] = byteOffset;
+    pushStr(`4 0 obj\r\n<< /Length ${contentBytes.length} >>\r\nstream\r\n`);
+    pushBytes(contentBytes);
+    pushStr('\r\nendstream\r\nendobj\r\n');
+
+    for (const url of uniqueUrls) {
+      const objId = urlToObjId.get(url);
+      const imgData = uniqueImagesMap.get(url);
+      offsets[objId] = byteOffset;
+      pushStr(
+        `${objId} 0 obj\r\n` +
+        `<< /Type /XObject /Subtype /Image ` +
+        `/Width ${imgData.width} /Height ${imgData.height} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 ` +
+        `/Filter /DCTDecode /Length ${imgData.bytes.length} >>\r\n` +
+        `stream\r\n`
+      );
+      pushBytes(imgData.bytes);
+      pushStr('\r\nendstream\r\nendobj\r\n');
+    }
+
+    const now = new Date();
+    const pad2 = n => String(n).padStart(2, '0');
+    const pdfDate = `D:${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
+    offsets[infoObjId] = byteOffset;
+    pushStr(
+      `${infoObjId} 0 obj\r\n` +
+      `<< /Title (Banniere ${Math.round(spec.heightMm)}x${Math.round(spec.widthMm)} mm) ` +
+      `/Producer (Assembleur Banniere 6m - 3 images) ` +
+      `/CreationDate (${pdfDate}) >>\r\n` +
+      `endobj\r\n`
+    );
+
+    const xrefStart = byteOffset;
+    pushStr(`xref\r\n0 ${totalObjs}\r\n`);
+    pushStr('0000000000 65535 f\r\n');
+    for (let id = 1; id < totalObjs; id++) {
+      pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n\r\n');
+    }
+
+    pushStr(
+      `trailer\r\n` +
+      `<< /Size ${totalObjs} /Root 1 0 R /Info ${infoObjId} 0 R >>\r\n` +
+      `startxref\r\n${xrefStart}\r\n%%EOF\r\n`
+    );
+
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  async function handleExport() {
+    if (!items.length) return;
+    const spec = getPdfSpec();
+    const layout = computeLayout(spec);
+    const svgHeightPx = parseInt(svgHeightSelect.value, 10) || 2400;
+
+    btnExport.disabled = true;
+    progressWrap.style.display = 'block';
+    progressFill.style.width = '0%';
+    progressText.textContent = 'Conversion des images…';
+
+    try {
+      const uniqueItems = [];
+      const seenUrl = new Set();
+      for (const p of layout.placements) {
+        if (!seenUrl.has(p.item.url)) {
+          seenUrl.add(p.item.url);
+          uniqueItems.push(p.item);
+        }
+      }
+
+      const uniqueImagesMap = new Map();
+      for (let i = 0; i < uniqueItems.length; i++) {
+        const it = uniqueItems[i];
+        progressText.textContent = `Traitement image ${i + 1} / ${uniqueItems.length} (${it.name})…`;
+        const jpgData = await rasterizeToJpegBytes(it, svgHeightPx);
+        uniqueImagesMap.set(it.url, jpgData);
+        progressFill.style.width = Math.round(((i + 1) / uniqueItems.length) * 85) + '%';
+        await new Promise(r => setTimeout(r, 10));
+      }
+
+      progressText.textContent = 'Assemblage du PDF 1.6…';
+      progressFill.style.width = '95%';
+      await new Promise(r => setTimeout(r, 15));
+
+      const pdfBlob = buildPdf16Bytes(spec, layout, uniqueImagesMap);
+      let fileName = (outNameInput.value || 'Banniere_594x6000.pdf').trim();
+      if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+
+      const dlUrl = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(dlUrl), 10000);
+
+      progressFill.style.width = '100%';
+      const sizeMb = (pdfBlob.size / (1024 * 1024)).toFixed(2).replace('.', ',');
+      progressText.textContent = `Terminé ! ${fileName} (${sizeMb} Mo)`;
+      showToast(`PDF généré : ${fileName} (${sizeMb} Mo)`);
+    } catch (err) {
+      console.error(err);
+      progressText.textContent = `Erreur : ${err.message}`;
+      showToast(`Erreur d'export : ${err.message}`);
+    } finally {
+      btnExport.disabled = items.length === 0;
+    }
+  }
+
+  // ============================================================================
+  // EVENEMENTS
+  // ============================================================================
+  btnPick.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  btnDemo.addEventListener('click', e => { e.stopPropagation(); loadDemoTiles(); });
+  btnCopyDim.addEventListener('click', () => {
+    const rec = getRecommendedTilePx(getPdfSpec());
+    const txt = `${rec.wPx}x${rec.hPx}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(`Dimension copiée : ${txt}`));
+    } else {
+      showToast(`Dimension cible : ${txt}`);
+    }
+  });
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => {
+    ingestFiles(e.target.files);
+    fileInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(ev => {
+    dropzone.addEventListener(ev, e => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    dropzone.addEventListener(ev, e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+    });
+  });
+  dropzone.addEventListener('drop', e => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      ingestFiles(e.dataTransfer.files);
+    }
+  });
+
+  btnClear.addEventListener('click', clearAll);
+  btnExport.addEventListener('click', handleExport);
+
+  chkRepeat.addEventListener('change', renderAll);
+  svgHeightSelect.addEventListener('change', renderAll);
+  presetSelect.addEventListener('change', renderAll);
+  customWInput.addEventListener('input', renderAll);
+  customHInput.addEventListener('input', renderAll);
+
+  // ============================================================================
+  // PROMPT IA & TUTORIEL GUIDE INTERACTIF (4 ETAPES)
+  // ============================================================================
+  let tourStep = 0;
+
+  function buildAiPrompt(ecoInk = true) {
+    const rawTheme = (themeInput.value || '').trim();
+    const themeStr = rawTheme
+      ? rawTheme
+      : '(METTRE LE THÈME ICI, ex : Noël / Pâques / Halloween / Boulangerie)';
+    const styleLine = ecoInk
+      ? `- Style : illustration festive, propre et lisible de loin, avec beaucoup de blanc pour consommer peu d'encre, incluant le logo "SUPER U".\n`
+      : `- Style : illustration festive, riche en couleurs et détaillée, décor complet de fond en comble (sans restriction d'encre ni fond blanc imposé), propre et lisible de loin, incluant le logo "SUPER U".\n`;
+    return (
+      `Génère-moi une série de 3 images panoramiques qui se suivent de gauche à droite pour former une bannière continue de 6 mètres pour mon magasin SUPER U.\n` +
+      `- Thème : ${themeStr}\n` +
+      `- Dimensions de chaque image : 3636 x 1080 pixels (format très large)\n` +
+      styleLine +
+      `- Raccord : les 3 images doivent se prolonger sans coupure ni décalage (le bord droit de l'image 1 continue sur le bord gauche de l'image 2, puis idem vers l'image 3).\n` +
+      `Commence par générer l'image 1/3, puis attends mon "OK" pour générer la 2/3 et la 3/3.`
+    );
+  }
+
+  function getTourTarget(step) {
+    if (step === 1) return themeInput;
+    if (step === 2) return btnCopyPrompt;
+    if (step === 3) return btnPick;
+    if (step === 4) return btnExport;
+    return null;
+  }
+
+  function clearTourHighlights() {
+    [themeInput, btnCopyPrompt, btnCopyPromptFull, btnPick, btnExport].forEach(el => el.classList.remove('tour-blink'));
+  }
+
+  function positionTourBubble() {
+    if (tourStep === 0) {
+      tourBubble.classList.remove('show');
+      return;
+    }
+    const target = getTourTarget(tourStep);
+    if (!target) return;
+
+    tourBubble.classList.add('show');
+    const rect = target.getBoundingClientRect();
+    const bRect = tourBubble.getBoundingClientRect();
+    const pad = 14;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let top, left;
+    if (rect.right + pad + bRect.width < vw - 10) {
+      left = rect.right + pad;
+      top = rect.top + rect.height / 2 - bRect.height / 2;
+    } else if (rect.left - pad - bRect.width > 10) {
+      left = rect.left - pad - bRect.width;
+      top = rect.top + rect.height / 2 - bRect.height / 2;
+    } else {
+      left = Math.max(10, Math.min(vw - bRect.width - 10, rect.left + rect.width / 2 - bRect.width / 2));
+      top = rect.bottom + pad;
+    }
+
+    top = Math.max(10, Math.min(vh - bRect.height - 10, top));
+    tourBubble.style.left = Math.round(left) + 'px';
+    tourBubble.style.top = Math.round(top) + 'px';
+  }
+
+  function setTourStep(step) {
+    tourStep = step;
+    clearTourHighlights();
+
+    if (step === 0) {
+      tourBubble.classList.remove('show');
+      btnTuto.classList.remove('active-tour');
+      btnTuto.textContent = '✨ Comment ça marche ?';
+      return;
+    }
+
+    btnTuto.classList.add('active-tour');
+    btnTuto.textContent = '✕ Fermer le tuto';
+
+    const target = getTourTarget(step);
+    if (step === 1) {
+      tourStepTag.textContent = 'Étape 1 / 4';
+      tourBubbleMsg.textContent = 'Saisis d\'abord le thème de ta bannière ici.';
+    } else if (step === 2) {
+      tourStepTag.textContent = 'Étape 2 / 4';
+      tourBubbleMsg.textContent = 'Copie le texte et génère tes 3 images avec n\'importe quelle IA.';
+    } else if (step === 3) {
+      tourStepTag.textContent = 'Étape 3 / 4';
+      tourBubbleMsg.textContent = 'Maintenant, dépose tes 3 images ici.';
+    } else if (step === 4) {
+      tourStepTag.textContent = 'Étape 4 / 4';
+      tourBubbleMsg.textContent = 'Ton fichier est terminé ! Exporte ton PDF.';
+    }
+
+    if (target) {
+      target.classList.add('tour-blink');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(positionTourBubble, 260);
+      positionTourBubble();
+    }
+  }
+
+  btnTuto.addEventListener('click', () => {
+    if (tourStep > 0) {
+      setTourStep(0);
+    } else {
+      setTourStep(1);
+    }
+  });
+
+  tourClose.addEventListener('click', () => setTourStep(0));
+
+  themeInput.addEventListener('input', () => {
+    if (tourStep === 1 && (themeInput.value || '').trim().length > 0) {
+      setTourStep(2);
+    }
+  });
+
+  function copyAiPrompt(ecoInk) {
+    const text = buildAiPrompt(ecoInk);
+    const label = ecoInk ? 'éco d\'encre' : 'sans éco d\'encre';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`Prompt IA (${label}) copié ! Colle-le dans ton IA pour générer les 3 images.`);
+      }).catch(() => {
+        showToast(`Prompt IA (${label}) prêt !`);
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`Prompt IA (${label}) copié !`);
+    }
+
+    if (tourStep === 1 || tourStep === 2) {
+      const layout = computeLayout(getPdfSpec());
+      setTourStep(layout.tileCount >= TARGET_SLOTS ? 4 : 3);
+    }
+  }
+
+  btnCopyPrompt.addEventListener('click', () => copyAiPrompt(true));
+  btnCopyPromptFull.addEventListener('click', () => copyAiPrompt(false));
+
+  btnExport.addEventListener('click', () => {
+    if (tourStep === 4) {
+      setTourStep(0);
+    }
+  });
+
+  async function buildAssembledBannerCanvas(spec, layout, svgHeightPx) {
+    const outW = Math.min(MAX_CANVAS_DIM, 3636 * TARGET_SLOTS);
+    const outH = Math.max(1, Math.round(outW * (spec.heightMm / spec.widthMm)));
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = BG_HEX;
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const loadedCache = new Map();
+    for (const p of layout.placements) {
+      let img = loadedCache.get(p.item.url);
+      if (!img) {
+        img = await loadImageFromUrl(p.item.url);
+        loadedCache.set(p.item.url, img);
+      }
+      const sx = (p.slotXMm / spec.widthMm) * outW;
+      const sw = (p.slotWMm / spec.widthMm) * outW;
+      const sh = outH;
+      const dx = (p.drawXMm / spec.widthMm) * outW;
+      const dy = (p.drawYMm / spec.heightMm) * outH;
+      const dw = (p.drawWMm / spec.widthMm) * outW;
+      const dh = (p.drawHMm / spec.heightMm) * outH;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sx, 0, sw, sh);
+      ctx.clip();
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+    }
+    return canvas;
+  }
+
+  let lastPrintUrl = null;
+
+  function cleanupPrintUrl() {
+    if (lastPrintUrl) {
+      URL.revokeObjectURL(lastPrintUrl);
+      lastPrintUrl = null;
+    }
+  }
+
+  window.addEventListener('afterprint', cleanupPrintUrl);
+
+  btnPrint.addEventListener('click', async () => {
+    if (!items.length) {
+      showToast('Ajoutez d\'abord vos images pour imprimer la banderole.');
+      return;
+    }
+    if (!bannerPrintImg) {
+      showToast('Élément d\'impression introuvable.');
+      return;
+    }
+
+    btnPrint.disabled = true;
+    showToast('Préparation de la banderole dans Google Chrome…');
+
+    try {
+      const spec = getPdfSpec();
+      const layout = computeLayout(spec);
+      const svgHeightPx = parseInt(svgHeightSelect.value, 10) || 2400;
+      const canvas = await buildAssembledBannerCanvas(spec, layout, svgHeightPx);
+
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          b => (b ? resolve(b) : reject(new Error('Échec de création du visuel d\'impression'))),
+          'image/jpeg',
+          JPEG_QUALITY
+        );
+      });
+
+      cleanupPrintUrl();
+      lastPrintUrl = URL.createObjectURL(blob);
+
+      await new Promise((resolve, reject) => {
+        const onLoad = () => {
+          bannerPrintImg.removeEventListener('load', onLoad);
+          bannerPrintImg.removeEventListener('error', onError);
+          resolve();
+        };
+        const onError = () => {
+          bannerPrintImg.removeEventListener('load', onLoad);
+          bannerPrintImg.removeEventListener('error', onError);
+          reject(new Error('Chargement de la banderole impossible'));
+        };
+        bannerPrintImg.addEventListener('load', onLoad);
+        bannerPrintImg.addEventListener('error', onError);
+        bannerPrintImg.src = lastPrintUrl;
+      });
+
+      if (typeof bannerPrintImg.decode === 'function') {
+        try { await bannerPrintImg.decode(); } catch (_) {}
+      }
+
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      window.print();
+    } catch (err) {
+      console.error(err);
+      showToast('Erreur impression : ' + (err && err.message ? err.message : 'impossible d\'ouvrir l\'impression'));
+      cleanupPrintUrl();
+    } finally {
+      btnPrint.disabled = false;
+    }
+  });
+
+  window.addEventListener('resize', () => { if (tourStep > 0) positionTourBubble(); });
+  window.addEventListener('scroll', () => { if (tourStep > 0) positionTourBubble(); }, { passive: true });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
