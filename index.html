@@ -95,6 +95,31 @@
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.22); }
         }
+        .label-tour-secondary-hint {
+            position: fixed;
+            z-index: 95;
+            max-width: 310px;
+            background: #0f172a;
+            border: 2px solid #38bdf8;
+            color: #e0f2fe;
+            border-radius: 10px;
+            padding: 8px 11px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+            font-size: 11px;
+            line-height: 1.4;
+            display: none;
+            pointer-events: none;
+        }
+        .label-tour-secondary-hint.show { display: block; }
+        .label-tour-blink-blue {
+            position: relative;
+            z-index: 64 !important;
+            animation: labelTourBlinkBlue 1.15s infinite ease-in-out !important;
+        }
+        @keyframes labelTourBlinkBlue {
+            0%, 100% { box-shadow: 0 0 0 2px #38bdf8, 0 0 0 6px rgba(56, 189, 248, 0.30); }
+            50% { box-shadow: 0 0 0 4px #7dd3fc, 0 0 18px 8px rgba(56, 189, 248, 0.55); }
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen p-2 md:p-4 font-sans text-gray-800">
@@ -220,9 +245,10 @@
                     <h1 class="text-base font-extrabold text-gray-800 tracking-wide shrink-0">Generateur</h1>
                     <button type="button" id="btnHowItWorksLabels" class="btn-how-it-works shrink-0">✨ Comment ça marche ?</button>
                     <span id="badgeCount" class="text-[11px] bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full shrink-0">1 / 50 étiquette</span>
-                    <div class="inline-flex items-center rounded-lg bg-gray-100 p-0.5 border-2 border-gray-300 shrink-0 gap-1">
+                    <div id="formatModeSelectorGroup" class="inline-flex items-center rounded-lg bg-gray-100 p-0.5 border-2 border-gray-300 shrink-0 gap-1">
                         <button type="button" id="btnFormatStockRayon" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-gray-800 text-white shadow-sm transition">🏷️ Stock Rayon</button>
                         <button type="button" id="btnFormatA4Portrait" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition">📄 A4 Portrait</button>
+                        <button type="button" id="btnFormatA4Landscape" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition">🖼️ A4 Paysage</button>
                     </div>
                     <div class="inline-flex items-center rounded-lg bg-gray-100 p-0.5 border-2 border-gray-300 shrink-0 gap-1">
                         <button type="button" id="btnModeCreation" class="text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-sm transition">✏️ Mode Création</button>
@@ -417,7 +443,7 @@
             </div>
 
             <!-- MÉCANIQUE -->
-            <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
+            <div id="mecaniqueValeurCard" class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 space-y-2">
                 <label class="block text-[11px] font-extrabold text-gray-700 uppercase">⚙️ MÉCANIQUE & VALEUR</label>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" id="btnToggleCrossedPrice" class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300">Prix barré : OFF</button>
@@ -503,7 +529,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="text" id="inputSearchGallery" placeholder="🔍 Filtrer..." class="text-xs border rounded-lg px-3 py-1.5 w-48">
                     <button type="button" id="btnRefreshSharedGallery" class="text-xs font-bold bg-gray-200 hover:bg-gray-300 px-2.5 py-1.5 rounded-lg">🔄</button>
-                    <label class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg cursor-pointer shadow-sm">
+                    <label id="btnUploadVisualR2Label" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg cursor-pointer shadow-sm">
                         ☁️ Déposer sur R2
                         <input type="file" id="inputAddGalleryImage" accept=".jpeg,.jpg,.png,.pdf,.webp,.gif,.bmp,.svg,image/*,application/pdf" multiple class="hidden">
                     </label>
@@ -734,6 +760,31 @@
         </div>
     </div>
 
+    <!-- MODALE BIENVENUE : NOUVEAU GUIDE "COMMENT ÇA MARCHE ?" -->
+    <div id="welcomeTourIntroModal" class="fixed inset-0 bg-black/60 z-[90] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border-t-4 border-amber-500">
+            <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">✨ Nouveau</span>
+                <button type="button" id="btnCloseWelcomeIntroX" class="text-gray-400 hover:text-red-600 font-bold text-lg px-1">✕</button>
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-lg font-extrabold text-gray-900">Vous êtes perdu ?</h3>
+                <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    N'hésitez pas ! Un nouveau bouton <strong class="text-amber-700">« ✨ Comment ça marche ? »</strong> est disponible en haut à gauche pour vous guider étape par étape sur tout le générateur.
+                </p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-200 cursor-pointer select-none">
+                <input type="checkbox" id="chkDontShowWelcomeAgain" class="rounded text-amber-600 focus:ring-amber-500">
+                <span>Ne plus afficher ce visuel au démarrage pour ce compte</span>
+            </label>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" id="btnDismissWelcomeIntro" class="text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg border border-gray-300 transition">Fermer</button>
+                <button type="button" id="btnStartTourFromWelcome" class="text-xs font-extrabold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-4 py-2 rounded-lg shadow transition">✨ Comment ça marche ?</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="labelTourSecondaryHint" class="label-tour-secondary-hint" aria-hidden="true"></div>
     <div id="labelTourArrow" class="label-tour-arrow" aria-hidden="true">➔</div>
     <div id="labelTourBubble" class="label-tour-bubble" role="dialog" aria-live="polite">
         <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -789,7 +840,8 @@
         let rawLeftImage4 = null, trimmedLeftImage4 = null, labelImage4 = 'Les Prix Bas';
         let rawTopImageA4 = null, trimmedTopImageA4 = null, labelImageA4 = 'Les Prix Bas (A4)';
         let activeBgStockImg = null, activeBgStockLabel = 'Aucun', activeBgStockIsR2 = false;
-        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false, a4DuoHeadToHead = true, promoBadgeShape = 'circle', promoBadgeColor = '#EE1C25', promoBadgeCustomColor = false;
+        let dateColor = '#000000', showDate = false, showMechanic = false, applyMechanicPriceCalc = false, showCrossedPriceGlobal = false, showAlcoholGlobal = false, isA4PortraitMode = false, isA4LandscapeMode = false, a4DuoHeadToHead = true, promoBadgeShape = 'circle', promoBadgeColor = '#EE1C25', promoBadgeCustomColor = false;
+        const isAnyA4Mode = () => isA4PortraitMode || isA4LandscapeMode;
 
         function parseContenanceQtyForUnit(contText, unitType) {
             const txt = (contText || '').trim().toLowerCase().replace(',', '.');
@@ -1069,17 +1121,24 @@
             if (inp) inp.className = isCarteU ? 'w-full p-1.5 border rounded-lg text-xs font-bold text-teal-700 bg-teal-50/40 border-teal-300 uppercase' : 'w-full p-1.5 border rounded-lg text-xs font-bold text-red-600 uppercase';
         }
 
-        function setFormatMode(a4) {
-            isA4PortraitMode = a4;
-            $('btnFormatStockRayon').className = isA4PortraitMode ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition' : 'text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-gray-800 text-white shadow-sm transition';
-            $('btnFormatA4Portrait').className = isA4PortraitMode ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-red-600 text-white shadow-sm transition' : 'text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition';
-            $('btnDownloadLabel').textContent = isA4PortraitMode ? '📄 PDF (DOUBLE A4 594mm)' : '📄 PDF (STOCK RAYON)';
-            $('labelZoneImage').textContent = isA4PortraitMode ? '🖼️ 2.IMAGES' : '🖼️ IMAGE';
-            $('globalGalleryLabel').textContent = `🖼️ ${isA4PortraitMode ? (labelImageA4 || 'Choisir visuel A4') : (labelImage4 || 'Choisir visuel')}`;
+        function setFormatMode(mode) {
+            if (mode === true) mode = 'a4_portrait';
+            else if (mode === false) mode = 'stock';
+            isA4PortraitMode = (mode === 'a4_portrait');
+            isA4LandscapeMode = (mode === 'a4_landscape');
+            const anyA4 = isAnyA4Mode();
+            const inactiveCls = 'text-[11px] font-extrabold px-2.5 py-1 rounded-md text-gray-700 hover:bg-gray-200 transition';
+            $('btnFormatStockRayon').className = (!anyA4) ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-gray-800 text-white shadow-sm transition' : inactiveCls;
+            $('btnFormatA4Portrait').className = isA4PortraitMode ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-red-600 text-white shadow-sm transition' : inactiveCls;
+            if ($('btnFormatA4Landscape')) $('btnFormatA4Landscape').className = isA4LandscapeMode ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-red-600 text-white shadow-sm transition' : inactiveCls;
+            $('btnDownloadLabel').textContent = isA4LandscapeMode ? '📄 PDF (A4 PAYSAGE)' : (isA4PortraitMode ? '📄 PDF (DOUBLE A4 594mm)' : '📄 PDF (STOCK RAYON)');
+            $('labelZoneImage').textContent = anyA4 ? '🖼️ 2.IMAGES' : '🖼️ IMAGE';
+            $('globalGalleryLabel').textContent = `🖼️ ${anyA4 ? (labelImageA4 || 'Choisir visuel A4') : (labelImage4 || 'Choisir visuel')}`;
             buildVisualGallery(); renderAllPosters();
         }
-        $('btnFormatStockRayon').onclick = () => setFormatMode(false);
-        $('btnFormatA4Portrait').onclick = () => setFormatMode(true);
+        $('btnFormatStockRayon').onclick = () => setFormatMode('stock');
+        $('btnFormatA4Portrait').onclick = () => setFormatMode('a4_portrait');
+        if ($('btnFormatA4Landscape')) $('btnFormatA4Landscape').onclick = () => setFormatMode('a4_landscape');
 
         function updateActionButtonsByMode() {
             const btnAdd = $('btnAddDraftToList'), btnPdf = $('btnDownloadPdfA4'), btnPrint = $('btnPrintPdfA4');
@@ -1158,7 +1217,7 @@
             updateDraftToolbarButtonsUI();
             const c = $('draftPosterCanvas');
             if (c) {
-                c.className = `${isA4PortraitMode ? 'max-w-[420px]' : 'max-w-full'} h-auto shadow-md bg-white`;
+                c.className = `${isA4PortraitMode ? 'max-w-[420px]' : (isA4LandscapeMode ? 'max-w-[600px]' : 'max-w-full')} h-auto shadow-md bg-white`;
                 drawSinglePoster(c, draftItem);
             }
         }
@@ -1410,7 +1469,7 @@
             filterAndSortStaticPresets();
         }
 
-        const getActivePresetList = () => isA4PortraitMode ? dynamicPresetsA4Portrait : dynamicPresets4PerPage;
+        const getActivePresetList = () => isAnyA4Mode() ? dynamicPresetsA4Portrait : dynamicPresets4PerPage;
         const getCandidateUrls = p => { const u = safeFileUrl(p.file); return [u, `${R2_PUBLIC_BASE_URL}/${u}`]; };
 
         function openImageDB() {
@@ -2412,7 +2471,7 @@
         }
 
         function buildVisualGallery(filter = '') {
-            const q = filter.trim().toLowerCase(), target = isA4PortraitMode ? 'top_a4' : 'left_4';
+            const q = filter.trim().toLowerCase(), target = isAnyA4Mode() ? 'top_a4' : 'left_4';
             const grid = $('galleryGrid'); grid.innerHTML = '';
 
             const saved = savedUserImages
@@ -2432,7 +2491,7 @@
                 return a.label.localeCompare(b.label);
             });
 
-            $('galleryFolderHeading').innerHTML = `📁 Visuels "${isA4PortraitMode ? 'Images A4' : 'Images Gauche'}" (<span id="presetCountBadge">${combined.length}</span>)`;
+            $('galleryFolderHeading').innerHTML = `📁 Visuels "${isAnyA4Mode() ? 'Images A4' : 'Images Gauche'}" (<span id="presetCountBadge">${combined.length}</span>)`;
 
             combined.forEach(entry => {
                 const isFav = favoriteGalleryImages.includes(entry.favKey);
@@ -2476,12 +2535,12 @@
             const img = new Image(); if (window.location.protocol !== 'file:') img.crossOrigin = 'anonymous';
             img.onload = () => {
                 const tr = autoTrimWhiteBorders(img);
-                if (isA4PortraitMode) { rawTopImageA4 = img; trimmedTopImageA4 = tr; labelImageA4 = label; }
+                if (isAnyA4Mode()) { rawTopImageA4 = img; trimmedTopImageA4 = tr; labelImageA4 = label; }
                 else { rawLeftImage4 = img; trimmedLeftImage4 = tr; labelImage4 = label; }
                 $('globalGalleryLabel').textContent = `🖼️ ${label}`;
                 $('visualGalleryModal').classList.add('hidden');
                 tr.onload = RefreshActiveView; setTimeout(RefreshActiveView, 60);
-                if (typeof labelTourStep !== 'undefined' && labelTourStep === 4) setTimeout(() => setLabelTourStep(5), 180);
+                if (typeof labelTourStep !== 'undefined' && labelTourStep === 5) { labelTourGalleryOpen = false; setTimeout(() => setLabelTourStep(6), 180); }
             };
             img.src = dUrl;
         }
@@ -2495,13 +2554,28 @@
             }; next();
         }
 
-        $('btnOpenGlobalGallery').onclick = () => { $('inputSearchGallery').value = ''; syncAllFromR2(); buildVisualGallery(''); $('visualGalleryModal').classList.remove('hidden'); };
-        $('btnCloseGalleryModal').onclick = $('btnCancelGalleryModal').onclick = () => $('visualGalleryModal').classList.add('hidden');
+        $('btnOpenGlobalGallery').onclick = () => {
+            $('inputSearchGallery').value = '';
+            syncAllFromR2();
+            buildVisualGallery('');
+            $('visualGalleryModal').classList.remove('hidden');
+            if (typeof labelTourStep !== 'undefined' && labelTourStep === 5) {
+                labelTourGalleryOpen = true;
+                setTimeout(() => setLabelTourStep(5), 120);
+            }
+        };
+        $('btnCloseGalleryModal').onclick = $('btnCancelGalleryModal').onclick = () => {
+            $('visualGalleryModal').classList.add('hidden');
+            if (typeof labelTourStep !== 'undefined' && labelTourStep === 5 && labelTourGalleryOpen) {
+                labelTourGalleryOpen = false;
+                setTimeout(() => setLabelTourStep(5), 120);
+            }
+        };
         $('inputSearchGallery').oninput = function() { buildVisualGallery(this.value); };
         $('btnRefreshSharedGallery').onclick = async () => { await discoverFolderImagesAutomatically(); await syncAllFromR2(); buildVisualGallery($('inputSearchGallery')?.value || ''); };
 
         $('btnClearVisualSelection').onclick = () => {
-            if (isA4PortraitMode) { rawTopImageA4 = trimmedTopImageA4 = null; labelImageA4 = ''; }
+            if (isAnyA4Mode()) { rawTopImageA4 = trimmedTopImageA4 = null; labelImageA4 = ''; }
             else { rawLeftImage4 = trimmedLeftImage4 = null; labelImage4 = ''; }
             $('globalGalleryLabel').textContent = '🖼️ Choisir visuel';
             $('visualGalleryModal').classList.add('hidden'); RefreshActiveView();
@@ -2509,7 +2583,7 @@
 
         $('inputAddGalleryImage').onchange = async function(e) {
             const files = Array.from(e.target.files); if (!files.length) return;
-            const folder = isA4PortraitMode ? 'top_a4' : 'left_4';
+            const folder = isAnyA4Mode() ? 'top_a4' : 'left_4';
             for (const f of files) {
                 const pages = await loadFileToPages(f), webp = canvasToWebPDataUrl(pages[0].canvas, 0.88), clean = f.name.replace(/\.[^.]+$/, '');
                 await uploadToR2OrLocal(folder, clean, ensureWebpFileName(f.name), 'IMAGE', webp, webp);
@@ -3086,9 +3160,92 @@
             const refLeft4 = snap ? (autoTrim ? snap.trimmedLeftImg4 : snap.leftImg4) : (autoTrim ? trimmedLeftImage4 : rawLeftImage4);
             const refTopA4 = snap ? (autoTrim ? snap.trimmedTopImgA4 : snap.topImgA4) : (autoTrim ? trimmedTopImageA4 : rawTopImageA4);
             const refBg = snap ? snap.bgStockImg : activeBgStockImg;
-            const activeImg = (item.useCustomLeftImage && item.customRawImg) ? (autoTrim ? item.customTrimmedImg : item.customRawImg) : (isA4PortraitMode ? refTopA4 : refLeft4);
+            const activeImg = (item.useCustomLeftImage && item.customRawImg) ? (autoTrim ? item.customTrimmedImg : item.customRawImg) : (isAnyA4Mode() ? refTopA4 : refLeft4);
 
             const ctx = canvas.getContext('2d');
+            if (isA4LandscapeMode) {
+                canvas.width = 1188;
+                canvas.height = 840;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, 1188, 840);
+
+                if (refBg?.complete && refBg.naturalWidth > 0) {
+                    ctx.save(); ctx.beginPath(); ctx.rect(0, 210, 1188, 630); ctx.clip();
+                    const s = Math.max(1188 / refBg.width, 630 / refBg.height);
+                    ctx.drawImage(refBg, (1188 - refBg.width * s) / 2, 210 + (630 - refBg.height * s) / 2, refBg.width * s, refBg.height * s);
+                    ctx.restore();
+                }
+                ctx.fillStyle = '#EE1C25'; ctx.fillRect(0, 0, 1188, 210);
+                if (activeImg?.complete && activeImg.naturalWidth > 0) {
+                    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1188, 210); ctx.clip();
+                    const s = Math.max(1188 / activeImg.width, 210 / activeImg.height);
+                    ctx.drawImage(activeImg, (1188 - activeImg.width * s) / 2, (210 - activeImg.height * s) / 2, activeImg.width * s, activeImg.height * s);
+                    ctx.restore();
+                }
+
+                // Date sous le bandeau visuel supérieur
+                if (isDShown && dRaw) {
+                    const dateBannerLines = dRaw.split('|').map(s => s.trim()).filter(Boolean);
+                    const boxH = dateBannerLines.length > 1 ? 52 : 36;
+                    ctx.fillStyle = dCol === '#FFFFFF' ? '#111827' : '#FFFFFF';
+                    ctx.fillRect(0, 210, 1188, boxH);
+                    ctx.fillStyle = dCol;
+                    ctx.font = `800 19px ${FONT_SANS}`;
+                    ctx.textAlign = 'center';
+                    dateBannerLines.forEach((l, i) => {
+                        ctx.fillText(l, 594, 235 + i * 22);
+                    });
+                }
+
+                const topShift = (isDShown && dRaw) ? 36 : 0;
+
+                if (isMech) {
+                    if (pr.isDualMultiProduct) {
+                        const col = isCarteU ? '#008585' : '#EE1C25', v = pr.multiVariant || 'AU CHOIX';
+                        const cX = 340;
+                        drawFormattedPrice(ctx, pr.firstPrice, cX, 300 + topShift, false, 620, 0.85, false, '#1F2937');
+                        drawOrdinalLabelLine(ctx, 'LE 1ER PRODUIT', cX, 326 + topShift, 17, '#1F2937');
+                        drawOrdinalLabelLine(ctx, v, cX, 346 + topShift, 17, '#1F2937');
+                        ctx.fillStyle = col; ctx.font = `900 19px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText('SOIT', cX, 376 + topShift);
+                        drawFormattedPrice(ctx, pr.secondPrice, cX, 466 + topShift, false, 620, 0.98, isCarteU, col);
+                        drawOrdinalLabelLine(ctx, 'LE 2ÈME PRODUIT', cX, 494 + topShift, 17, col);
+                        drawOrdinalLabelLine(ctx, v, cX, 514 + topShift, 17, col);
+                        ctx.fillStyle = '#000000'; ctx.font = `600 17px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, cX, 540 + topShift);
+                        if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 16px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, cX, 562 + topShift); }
+                    } else {
+                        if (pr.hasCrossedPrice) {
+                            drawFormattedPrice(ctx, pr.crossedPrice, 375, 342 + topShift, true, 635, 1.25, false);
+                            drawFormattedPrice(ctx, pr.mainPrice, 355, 488 + topShift, false, 635, 1.32, isCarteU);
+                        } else {
+                            drawFormattedPrice(ctx, pr.mainPrice, 355, 445 + topShift, false, 635, 1.38, isCarteU);
+                        }
+                        ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
+                        const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 355, (pr.hasCrossedPrice ? 526 : 492) + topShift, 520, 21, 12);
+                        ctx.fillStyle = '#000000'; ctx.font = `600 20px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 355, (pr.hasCrossedPrice ? 554 : 522) + topShift + extraY);
+                        if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 18px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 355, (pr.hasCrossedPrice ? 579 : 548) + topShift + extraY); }
+                    }
+                    await drawPromoCircle(ctx, 865, 412 + topShift, 145, discIn, discTxt, true, presetK, item.oldPrice, snap?.promoBadgeShape || promoBadgeShape, snap?.promoBadgeColor || promoBadgeColor, snap ? Boolean(snap.promoBadgeCustomColor) : promoBadgeCustomColor);
+                } else {
+                    if (pr.hasCrossedPrice) {
+                        drawFormattedPrice(ctx, pr.crossedPrice, 610, 342 + topShift, true, 1080, 1.28, false);
+                        drawFormattedPrice(ctx, pr.mainPrice, 594, 488 + topShift, false, 1080, 1.48, isCarteU);
+                    } else {
+                        drawFormattedPrice(ctx, pr.mainPrice, 594, 445 + topShift, false, 1080, 1.56, isCarteU);
+                    }
+                    ctx.fillStyle = isCarteU ? '#008585' : '#EE1C25';
+                    const extraY = drawFittedUnitLabelUnderPrice(ctx, uLabel, 594, (pr.hasCrossedPrice ? 526 : 492) + topShift, 980, 23, 13);
+                    ctx.fillStyle = '#000000'; ctx.font = `600 21px ${FONT_SANS}`; ctx.textAlign = 'center'; ctx.fillText(pr.unitPriceText, 594, (pr.hasCrossedPrice ? 556 : 524) + topShift + extraY);
+                    if (showCont && item.contenanceText) { ctx.fillStyle = '#374151'; ctx.font = `700 19px ${FONT_SANS}`; ctx.fillText(`Contenance : ${item.contenanceText}`, 594, (pr.hasCrossedPrice ? 582 : 552) + topShift + extraY); }
+                }
+
+                const titleStartY = (isDShown && dRaw) ? 652 : 632;
+                ctx.fillStyle = '#000000'; drawFittedProductTitle(ctx, item.productName, 54, titleStartY, 1080, 745, 52, 24, 'left');
+                if (dispAlc) drawAlcohol18Banner(ctx, 40, 760, 0.96);
+                if (isDShown && dRaw.includes('*')) { ctx.fillStyle = '#000000'; ctx.font = `500 14px ${FONT_SANS}`; ctx.textAlign = 'left'; ctx.fillText("* Selon jour d'ouverture de votre magasin", 42, 824); }
+                if (item.gencode) drawVisualBarcode(ctx, item.gencode, dispAlc ? 895 : 855, dispAlc ? 765 : 816, dispAlc ? 245 : 285, dispAlc ? 40 : 48);
+                return;
+            }
+
             if (isA4PortraitMode) {
                 canvas.width = 840;
                 canvas.height = 1188;
@@ -3316,7 +3473,7 @@
                                 <button type="button" data-idx="${idx}" class="btn-delete-poster font-extrabold px-2 py-1 rounded bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 transition">🗑️</button>
                             </div>
                         </div>
-                        <div class="overflow-x-auto w-full flex justify-center border border-gray-200 bg-gray-100 p-3 rounded-lg"><canvas id="posterCanvas_${idx}" class="${isA4PortraitMode ? 'max-w-[380px]' : 'max-w-full'} h-auto shadow-md bg-white"></canvas></div>`;
+                        <div class="overflow-x-auto w-full flex justify-center border border-gray-200 bg-gray-100 p-3 rounded-lg"><canvas id="posterCanvas_${idx}" class="${isA4PortraitMode ? 'max-w-[380px]' : (isA4LandscapeMode ? 'max-w-[540px]' : 'max-w-full')} h-auto shadow-md bg-white"></canvas></div>`;
                     container.appendChild(card); drawSinglePoster($(`posterCanvas_${idx}`), it);
                 });
 
@@ -3396,7 +3553,7 @@
                             <button type="button" data-idx="${idx}" class="btn-delete-poster font-extrabold px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 transition text-[11px]">🗑️ Supprimer</button>
                         </div>
                     </div>
-                    <div class="overflow-x-auto w-full flex justify-center border border-gray-200 bg-white p-3 rounded-lg"><canvas id="posterCanvas_${idx}" class="${isA4PortraitMode ? 'max-w-[340px]' : 'max-w-full'} h-auto shadow-sm bg-white"></canvas></div>`;
+                    <div class="overflow-x-auto w-full flex justify-center border border-gray-200 bg-white p-3 rounded-lg"><canvas id="posterCanvas_${idx}" class="${isA4PortraitMode ? 'max-w-[340px]' : (isA4LandscapeMode ? 'max-w-[500px]' : 'max-w-full')} h-auto shadow-sm bg-white"></canvas></div>`;
                 container.appendChild(card); drawSinglePoster($(`posterCanvas_${idx}`), it);
             });
             document.querySelectorAll('.btn-edit-saved-poster').forEach(b => b.onclick = function() { loadSavedPosterIntoDraft(+this.dataset.idx); });
@@ -3433,14 +3590,18 @@
 
         function buildGeneratedPdf() {
             const useDuoTraceuse = isA4PortraitMode && Boolean(a4DuoHeadToHead);
-            const pdf = useDuoTraceuse
-                ? new window.jspdf.jsPDF('p', 'mm', [210, 594])
-                : new window.jspdf.jsPDF('p', 'mm', 'a4');
+            const pdf = isA4LandscapeMode
+                ? new window.jspdf.jsPDF('l', 'mm', 'a4')
+                : (useDuoTraceuse
+                    ? new window.jspdf.jsPDF('p', 'mm', [210, 594])
+                    : new window.jspdf.jsPDF('p', 'mm', 'a4'));
             const usableH = 294, slotH = usableH / 4;
 
             if (!postersList.length) {
                 const cv = $('draftPosterCanvas'); if (!cv) return null;
-                if (useDuoTraceuse) {
+                if (isA4LandscapeMode) {
+                    pdf.addImage(cv.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 297, 210);
+                } else if (useDuoTraceuse) {
                     const duoCv = createDuoHeadToHeadCanvas(cv);
                     pdf.addImage(duoCv.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 594);
                 } else {
@@ -3451,7 +3612,10 @@
 
             postersList.forEach((_, i) => {
                 const c = $(`posterCanvas_${i}`); if (!c) return;
-                if (isA4PortraitMode) {
+                if (isA4LandscapeMode) {
+                    if (i > 0) pdf.addPage('a4', 'l');
+                    pdf.addImage(c.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 297, 210);
+                } else if (isA4PortraitMode) {
                     if (i > 0) {
                         if (useDuoTraceuse) pdf.addPage([210, 594], 'p');
                         else pdf.addPage('a4', 'p');
@@ -3473,7 +3637,7 @@
         $('btnDownloadPdfA4').onclick = () => {
             if ($('btnDownloadPdfA4').disabled) return;
             const pdf = buildGeneratedPdf();
-            if (pdf) pdf.save(isA4PortraitMode ? (a4DuoHeadToHead ? 'etiquettes_Double_A4_Traceuse.pdf' : 'etiquettes_A4_Portrait.pdf') : 'etiquettes_Stock_Rayon.pdf');
+            if (pdf) pdf.save(isA4LandscapeMode ? 'etiquettes_A4_Paysage.pdf' : (isA4PortraitMode ? (a4DuoHeadToHead ? 'etiquettes_Double_A4_Traceuse.pdf' : 'etiquettes_A4_Portrait.pdf') : 'etiquettes_Stock_Rayon.pdf'));
         };
 
         $('btnPrintPdfA4').onclick = () => {
@@ -3561,11 +3725,56 @@
         });
 
         // ====================================================================
+        // POP-UP DE BIENVENUE AU DÉMARRAGE (MÉMORISÉ PAR COMPTE)
+        // ====================================================================
+        function getWelcomeDismissKeyForCurrentAccount() {
+            try {
+                const u = JSON.parse(sessionStorage.getItem("superu_current_user") || localStorage.getItem("superu_current_user") || "null");
+                const name = String(u && u.fullName ? u.fullName : "invite").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
+                const store = String(u && u.storeCode ? u.storeCode : (localStorage.getItem("superu_last_store_code") || "00000")).trim().replace(/[^a-z0-9]+/g, "_");
+                return "superu_welcome_tour_dismissed_" + store + "_" + name;
+            } catch (_) {
+                return "superu_welcome_tour_dismissed_default";
+            }
+        }
+
+        function maybeShowWelcomeTourIntroModal() {
+            const modal = $("welcomeTourIntroModal");
+            if (!modal) return;
+            if (sessionStorage.getItem("superu_site_unlocked") !== "1") return;
+            const key = getWelcomeDismissKeyForCurrentAccount();
+            if (localStorage.getItem(key) === "1") return;
+            if ($("chkDontShowWelcomeAgain")) $("chkDontShowWelcomeAgain").checked = false;
+            modal.classList.remove("hidden");
+            if ($("btnHowItWorksLabels")) $("btnHowItWorksLabels").classList.add("label-tour-blink");
+        }
+
+        function closeWelcomeTourIntroModal(startTourAfter = false) {
+            const modal = $("welcomeTourIntroModal");
+            const chk = $("chkDontShowWelcomeAgain");
+            if (chk && chk.checked) {
+                localStorage.setItem(getWelcomeDismissKeyForCurrentAccount(), "1");
+            }
+            if (modal) modal.classList.add("hidden");
+            if ($("btnHowItWorksLabels")) $("btnHowItWorksLabels").classList.remove("label-tour-blink");
+            if (startTourAfter) {
+                labelTourDateSubStep = "ask";
+                labelTourGalleryOpen = false;
+                setLabelTourStep(1);
+            }
+        }
+
+        if ($("btnCloseWelcomeIntroX")) $("btnCloseWelcomeIntroX").onclick = () => closeWelcomeTourIntroModal(false);
+        if ($("btnDismissWelcomeIntro")) $("btnDismissWelcomeIntro").onclick = () => closeWelcomeTourIntroModal(false);
+        if ($("btnStartTourFromWelcome")) $("btnStartTourFromWelcome").onclick = () => closeWelcomeTourIntroModal(true);
+
+        // ====================================================================
         // GUIDE INTERACTIF "COMMENT ÇA MARCHE ?" (GÉNÉRATEUR D'ÉTIQUETTES)
         // ====================================================================
         let labelTourStep = 0;
         let labelTourDateSubStep = "ask"; // "ask" | "toggle" | "pick"
-        const LABEL_TOUR_TOTAL = 11;
+        let labelTourGalleryOpen = false;
+        const LABEL_TOUR_TOTAL = 12;
 
         function getDepositPdfTarget() {
             const hBtn = $("btnHeaderDepositPdf");
@@ -3583,28 +3792,56 @@
             return $("savedListSection");
         }
 
+        function getRecommendedImageDimsText() {
+            if (isA4LandscapeMode) return "1188 × 210 px (bandeau horizontal A4 Paysage)";
+            if (isA4PortraitMode) return "840 × 235 px (bandeau horizontal A4 Portrait)";
+            return "412 × 420 px (format carré Stock Rayon)";
+        }
+
         function getLabelTourTarget(step) {
-            if (step === 1) return getDepositPdfTarget();
-            if (step === 2) {
+            if (step === 1) return $("formatModeSelectorGroup");
+            if (step === 2) return getDepositPdfTarget();
+            if (step === 3) {
                 if (labelTourDateSubStep === "pick") return $("dateRangePickerPanel");
                 return $("btnToggleDate");
             }
-            if (step === 3) return $("couleurDateCard");
-            if (step === 4) return $("btnOpenGlobalGallery");
-            if (step === 5) return $("visuelMecaniqueCard");
-            if (step === 6) return $("btnToggleCrossedPrice");
-            if (step === 7) return $("btnTogglePriceCalc");
-            if (step === 8) return $("mentionSousPrixCard");
-            if (step === 9) return $("btnToggleAlcohol18");
-            if (step === 10) return getIndividualToolsTarget();
-            if (step === 11) return $("btnPrintPdfA4");
+            if (step === 4) return $("couleurDateCard");
+            if (step === 5) return labelTourGalleryOpen ? $("btnUploadVisualR2Label") : $("btnOpenGlobalGallery");
+            if (step === 6) return $("visuelMecaniqueCard");
+            if (step === 7) return $("btnToggleCrossedPrice");
+            if (step === 8) return $("btnTogglePriceCalc");
+            if (step === 9) return $("mentionSousPrixCard");
+            if (step === 10) return $("btnToggleAlcohol18");
+            if (step === 11) return getIndividualToolsTarget();
+            if (step === 12) return $("btnPrintPdfA4");
             return null;
         }
 
         function clearLabelTourHighlights() {
-            document.querySelectorAll(".label-tour-blink").forEach(el => {
-                el.classList.remove("label-tour-blink");
-            });
+            document.querySelectorAll(".label-tour-blink").forEach(el => el.classList.remove("label-tour-blink"));
+            document.querySelectorAll(".label-tour-blink-blue").forEach(el => el.classList.remove("label-tour-blink-blue"));
+            const sec = $("labelTourSecondaryHint");
+            if (sec) sec.classList.remove("show");
+        }
+
+        function positionSecondaryMechanicHint() {
+            const sec = $("labelTourSecondaryHint");
+            const mecCard = $("mecaniqueValeurCard");
+            if (!sec || !mecCard || labelTourStep !== 6) {
+                if (sec) sec.classList.remove("show");
+                return;
+            }
+            sec.innerHTML = "⬇️ <strong>MÉCANIQUE &amp; VALEUR :</strong> cliquez sur « masquée » ci-dessus pour débloquer ce bloc et appliquer vos mécaniques et valeurs (remises %, €, Carte U, lots…).";
+            sec.classList.add("show");
+            const mRect = mecCard.getBoundingClientRect();
+            const sRect = sec.getBoundingClientRect();
+            const vw = window.innerWidth, vh = window.innerHeight;
+            let left = mRect.left - sRect.width - 18;
+            if (left < 12) left = Math.max(12, Math.min(vw - sRect.width - 12, mRect.left));
+            let top = mRect.top + mRect.height / 2 - sRect.height / 2;
+            top = Math.max(12, Math.min(vh - sRect.height - 12, top));
+            sec.style.left = Math.round(left) + "px";
+            sec.style.top = Math.round(top) + "px";
         }
 
         function positionLabelTourUi() {
@@ -3613,6 +3850,7 @@
             if (labelTourStep === 0) {
                 bubble.classList.remove("show");
                 arrow.classList.remove("show");
+                if ($("labelTourSecondaryHint")) $("labelTourSecondaryHint").classList.remove("show");
                 return;
             }
             const target = getLabelTourTarget(labelTourStep);
@@ -3626,7 +3864,14 @@
             const bRect = bubble.getBoundingClientRect();
             let left, top, arrowChar = "➔", arrowLeft = 0, arrowTop = 0;
 
-            if (rect.left - pad - bRect.width > 16) {
+            if (labelTourStep === 5 && labelTourGalleryOpen) {
+                // Place la bulle sous le bouton "Déposer sur R2" pour ne pas couvrir le haut de la modale
+                left = Math.max(12, Math.min(vw - bRect.width - 12, rect.right - bRect.width));
+                top = rect.bottom + 26;
+                arrowChar = "⬆";
+                arrowLeft = rect.left + rect.width / 2 - 12;
+                arrowTop = rect.bottom + 4;
+            } else if (rect.left - pad - bRect.width > 16) {
                 left = rect.left - pad - bRect.width - 26;
                 top = rect.top + rect.height / 2 - bRect.height / 2;
                 arrowChar = "➔";
@@ -3659,6 +3904,8 @@
             arrow.textContent = arrowChar;
             arrow.style.left = Math.round(arrowLeft) + "px";
             arrow.style.top = Math.round(arrowTop) + "px";
+
+            positionSecondaryMechanicHint();
         }
 
         function setLabelTourStep(step) {
@@ -3672,6 +3919,7 @@
             const actions = $("labelTourActions");
 
             if (step === 0) {
+                labelTourGalleryOpen = false;
                 if (bubble) bubble.classList.remove("show");
                 if (arrow) arrow.classList.remove("show");
                 if (btn) {
@@ -3697,67 +3945,80 @@
             };
 
             if (step === 1) {
+                badge.textContent = "Étape 1 / " + LABEL_TOUR_TOTAL + " — Choix du format";
+                msg.textContent = "Que vous ayez besoin du format Stock Rayon, A4 Portrait ou A4 Paysage, restez sur Stock Rayon pour travailler : les étiquettes sont plus compactes et vous en voyez plus à l'écran. Vous pourrez basculer à tout moment vers A4 Portrait ou A4 Paysage avec ces boutons : toutes vos affiches se génèrent automatiquement (il ne restera plus qu'à changer l'image).";
+                mkBtn("Suivant : Dépôt PDF →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(2));
+            } else if (step === 2) {
                 if (!isPdfDepositWorkspaceMode) setWorkspaceMode(true);
-                badge.textContent = "Étape 1 / " + LABEL_TOUR_TOTAL + " — Dépôt PDF";
+                badge.textContent = "Étape 2 / " + LABEL_TOUR_TOTAL + " — Dépôt PDF";
                 msg.textContent = "Déposez vos PDF ici (vous pouvez déposer plusieurs PDF d'un seul coup) pour générer automatiquement vos étiquettes.";
                 if (postersList.length > 0) {
                     mkBtn("Suivant : Date promo →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
                         labelTourDateSubStep = "ask";
-                        setLabelTourStep(2);
+                        setLabelTourStep(3);
                     });
                 }
-            } else if (step === 2) {
-                badge.textContent = "Étape 2 / " + LABEL_TOUR_TOTAL + " — Date promo";
+            } else if (step === 3) {
+                badge.textContent = "Étape 3 / " + LABEL_TOUR_TOTAL + " — Date promo";
                 if (labelTourDateSubStep === "ask") {
                     msg.textContent = "Vos étiquettes sont générées ! Ce réglage s'applique à l'intégralité des étiquettes : une date de promotion est-elle nécessaire pour l'ensemble de vos étiquettes ?";
                     mkBtn("Oui, ajouter une date", "bg-emerald-500 text-white hover:bg-emerald-600", () => {
                         labelTourDateSubStep = showDate ? "pick" : "toggle";
-                        setLabelTourStep(2);
+                        setLabelTourStep(3);
                     });
                     mkBtn("Non, passer à l'image →", "bg-slate-600 text-white hover:bg-slate-500", () => {
-                        setLabelTourStep(4);
+                        setLabelTourStep(5);
                     });
                 } else if (labelTourDateSubStep === "toggle") {
                     msg.textContent = "Cliquez sur le bouton « Date masquée » qui clignote pour afficher la date sur l'intégralité de vos étiquettes.";
-                    mkBtn("Passer à l'image →", "bg-slate-600 text-white hover:bg-slate-500", () => setLabelTourStep(4));
+                    mkBtn("Passer à l'image →", "bg-slate-600 text-white hover:bg-slate-500", () => setLabelTourStep(5));
                 } else {
                     msg.textContent = "La date est activée ! Choisissez les dates de début et de fin pour l'intégralité de vos étiquettes, puis passez à la couleur de la date.";
-                    mkBtn("Suivant : Couleur date →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(3));
+                    mkBtn("Suivant : Couleur date →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(4));
                 }
-            } else if (step === 3) {
-                badge.textContent = "Étape 3 / " + LABEL_TOUR_TOTAL + " — Couleur de la date";
-                msg.textContent = "Choisissez ici la couleur de la date (Blanc ou Noir) pour qu'elle reste bien lisible sur votre fond d'étiquette.";
-                mkBtn("Suivant : Choix image →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(4));
             } else if (step === 4) {
-                badge.textContent = "Étape 4 / " + LABEL_TOUR_TOTAL + " — Choix image";
-                msg.textContent = "Sélectionnez ici votre visuel. Dans la fenêtre qui s'ouvre, vous pouvez aussi cliquer sur « Déposer sur R2 » pour ajouter votre propre image.";
-                mkBtn("Suivant : Visuel mécanique →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(5));
+                badge.textContent = "Étape 4 / " + LABEL_TOUR_TOTAL + " — Couleur de la date";
+                msg.textContent = "Choisissez ici la couleur de la date (Blanc ou Noir) pour qu'elle reste bien lisible sur votre fond d'étiquette.";
+                mkBtn("Suivant : Choix image →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(5));
             } else if (step === 5) {
-                badge.textContent = "Étape 5 / " + LABEL_TOUR_TOTAL + " — Visuel mécanique";
-                msg.textContent = "Affichez ou masquez ici le macaron promo, personnalisez son texte, sa forme (Rond, Étoile 1, Vagues, Étoile 2) ainsi que sa couleur.";
-                mkBtn("Suivant : Prix barré →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(6));
+                badge.textContent = "Étape 5 / " + LABEL_TOUR_TOTAL + " — Choix image";
+                if (labelTourGalleryOpen) {
+                    msg.textContent = "Déposez vos propres images via « ☁️ Déposer sur R2 » ! Dimensions recommandées : " + getRecommendedImageDimsText() + ". Formats pris en charge : JPEG, JPG, PNG, PDF, WEBP, GIF, BMP, SVG.";
+                    mkBtn("Suivant : Visuel mécanique →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => {
+                        labelTourGalleryOpen = false;
+                        if ($("visualGalleryModal")) $("visualGalleryModal").classList.add("hidden");
+                        setLabelTourStep(6);
+                    });
+                } else {
+                    msg.textContent = "Sélectionnez ici votre image pour ouvrir la galerie de visuels (ou déposer vos propres images sur R2).";
+                    mkBtn("Suivant : Visuel mécanique →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(6));
+                }
             } else if (step === 6) {
-                badge.textContent = "Étape 6 / " + LABEL_TOUR_TOTAL + " — Prix barré";
-                msg.textContent = "Ce bouton active ou désactive globalement l'affichage de l'ancien prix barré au-dessus du prix principal.";
-                mkBtn("Suivant : Calcul de prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(7));
+                badge.textContent = "Étape 6 / " + LABEL_TOUR_TOTAL + " — Visuel mécanique";
+                msg.textContent = "Cliquez sur le bouton « masquée » qui clignote pour afficher les visuels mécaniques, puis personnalisez le texte, la forme (Rond, Étoile 1, Vagues, Étoile 2) et la couleur du macaron.";
+                mkBtn("Suivant : Prix barré →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(7));
             } else if (step === 7) {
-                badge.textContent = "Étape 7 / " + LABEL_TOUR_TOTAL + " — Calcul de prix";
-                msg.textContent = "Activez ce bouton pour recalculer automatiquement le prix final et le prix au kg/L selon la mécanique promo choisie (remise %, remise €, 1+1, etc.).";
-                mkBtn("Suivant : Mention sous prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(8));
+                badge.textContent = "Étape 7 / " + LABEL_TOUR_TOTAL + " — Prix barré";
+                msg.textContent = "Ce bouton active ou désactive globalement l'affichage de l'ancien prix barré au-dessus du prix principal.";
+                mkBtn("Suivant : Calcul de prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(8));
             } else if (step === 8) {
-                badge.textContent = "Étape 8 / " + LABEL_TOUR_TOTAL + " — Mention sous prix";
-                msg.textContent = "Personnalisez ici le texte affiché sous le prix (ex : LE PRODUIT, utilisez | pour sauter une ligne) et choisissez d'afficher ou non la contenance.";
-                mkBtn("Suivant : Message -18 →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(9));
+                badge.textContent = "Étape 8 / " + LABEL_TOUR_TOTAL + " — Calcul de prix";
+                msg.textContent = "Activez ce bouton pour recalculer automatiquement le prix final et le prix au kg/L selon la mécanique promo choisie (remise %, remise €, 1+1, etc.).";
+                mkBtn("Suivant : Mention sous prix →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(9));
             } else if (step === 9) {
-                badge.textContent = "Étape 9 / " + LABEL_TOUR_TOTAL + " — Message -18 Alcool";
-                msg.textContent = "Cliquez sur « -18 Alcool » pour ajouter ou retirer le bandeau légal d'interdiction de vente d'alcool aux mineurs sur l'ensemble des étiquettes.";
-                mkBtn("Suivant : Outils individuels →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(10));
+                badge.textContent = "Étape 9 / " + LABEL_TOUR_TOTAL + " — Mention sous prix";
+                msg.textContent = "Personnalisez ici le texte affiché sous le prix (ex : LE PRODUIT, utilisez | pour sauter une ligne) et choisissez d'afficher ou non la contenance.";
+                mkBtn("Suivant : Message -18 →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(10));
             } else if (step === 10) {
-                badge.textContent = "Étape 10 / " + LABEL_TOUR_TOTAL + " — Outils individuels";
-                msg.textContent = "Au-dessus de chaque étiquette, cette barre permet d'ajuster un produit individuellement : nom, promo ON/OFF, logo -18, prix, prix barré, prix à l'unité, unité, contenance, code-barres EAN ou suppression.";
-                mkBtn("Suivant : Imprimer →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(11));
+                badge.textContent = "Étape 10 / " + LABEL_TOUR_TOTAL + " — Message -18 Alcool";
+                msg.textContent = "Cliquez sur « -18 Alcool » pour ajouter ou retirer le bandeau légal d'interdiction de vente d'alcool aux mineurs sur l'ensemble des étiquettes.";
+                mkBtn("Suivant : Outils individuels →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(11));
             } else if (step === 11) {
-                badge.textContent = "Étape 11 / " + LABEL_TOUR_TOTAL + " — Impression";
+                badge.textContent = "Étape 11 / " + LABEL_TOUR_TOTAL + " — Outils individuels";
+                msg.textContent = "Au-dessus de chaque étiquette, cette barre permet d'ajuster un produit individuellement : nom, promo ON/OFF, logo -18, prix, prix barré, prix à l'unité, unité, contenance, code-barres EAN ou suppression.";
+                mkBtn("Suivant : Imprimer →", "bg-amber-400 text-slate-900 hover:bg-amber-300", () => setLabelTourStep(12));
+            } else if (step === 12) {
+                badge.textContent = "Étape 12 / " + LABEL_TOUR_TOTAL + " — Impression";
                 msg.textContent = "Tout est prêt ! Cliquez sur « Imprimer » pour ouvrir le panneau de votre imprimante et lancer l'impression.";
                 mkBtn("Terminer", "bg-emerald-500 text-white hover:bg-emerald-600", () => setLabelTourStep(0));
             }
@@ -3765,7 +4026,13 @@
             const target = getLabelTourTarget(step);
             if (target) {
                 target.classList.add("label-tour-blink");
-                target.scrollIntoView({ behavior: "smooth", block: "center" });
+                if (step === 6) {
+                    if ($("btnToggleDiscountText")) $("btnToggleDiscountText").classList.add("label-tour-blink");
+                    if ($("mecaniqueValeurCard")) $("mecaniqueValeurCard").classList.add("label-tour-blink-blue");
+                }
+                if (!labelTourGalleryOpen) {
+                    target.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
                 setTimeout(positionLabelTourUi, 240);
                 positionLabelTourUi();
             }
@@ -3776,6 +4043,7 @@
                 if (labelTourStep > 0) setLabelTourStep(0);
                 else {
                     labelTourDateSubStep = "ask";
+                    labelTourGalleryOpen = false;
                     setLabelTourStep(1);
                 }
             };
@@ -3788,9 +4056,9 @@
             const origToggleDateClick = $("btnToggleDate").onclick;
             $("btnToggleDate").onclick = function(e) {
                 if (origToggleDateClick) origToggleDateClick.call(this, e);
-                if (labelTourStep === 2 && showDate) {
+                if (labelTourStep === 3 && showDate) {
                     labelTourDateSubStep = "pick";
-                    setLabelTourStep(2);
+                    setLabelTourStep(3);
                 }
             };
         }
@@ -3799,9 +4067,9 @@
         $("inputBlueLabel").onchange = async function(e) {
             const hadFiles = Boolean(e.target && e.target.files && e.target.files.length);
             if (origBlueLabelOnChange) await origBlueLabelOnChange.call(this, e);
-            if (hadFiles && labelTourStep === 1 && postersList.length > 0) {
+            if (hadFiles && labelTourStep === 2 && postersList.length > 0) {
                 labelTourDateSubStep = "ask";
-                setLabelTourStep(2);
+                setLabelTourStep(3);
             }
         };
 
@@ -3809,7 +4077,7 @@
             const origPrintClick = $("btnPrintPdfA4").onclick;
             $("btnPrintPdfA4").onclick = function(e) {
                 if (origPrintClick) origPrintClick.call(this, e);
-                if (labelTourStep === 11) {
+                if (labelTourStep === 12) {
                     setLabelTourStep(0);
                 }
             };
@@ -3820,7 +4088,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             initDefaultPromoDatePickers();
-            checkSiteEntryGate(); draftItem = createDefaultDraftItem();
+            checkSiteEntryGate(); maybeShowWelcomeTourIntroModal(); draftItem = createDefaultDraftItem();
             syncDraftInputsFromModel(); setFormatMode(false); setWorkspaceMode(true);
             await autoLoadMuseoSlabFonts(); await loadCarteUImage(); await discoverFolderImagesAutomatically(); await syncAllFromR2();
             buildVisualGallery(); buildBgGallery(); loadDefaultModeImages(); renderAllPosters();

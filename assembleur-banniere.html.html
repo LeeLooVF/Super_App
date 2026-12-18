@@ -146,9 +146,8 @@
   /* Prompt IA bar */
   .prompt-bar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
     margin-bottom: 14px;
     padding: 12px 14px;
@@ -162,8 +161,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    flex: 1;
-    min-width: 240px;
+    width: 100%;
   }
 
   .prompt-bar-left label {
@@ -198,6 +196,12 @@
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
+    justify-content: flex-start;
+  }
+
+  .prompt-btns button {
+    flex: 1;
+    min-width: 200px;
   }
 
   .btn-copy-prompt-full {
@@ -785,6 +789,23 @@
     font-weight: 500;
   }
 
+  .tour-next-btn {
+    margin-top: 10px;
+    width: 100%;
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+
+  .tour-next-btn:hover {
+    background: #fbbf24;
+    border-color: #fbbf24;
+  }
+
   .toast {
     position: fixed;
     right: 20px;
@@ -1023,10 +1044,11 @@
 
 <div class="tour-bubble" id="tourBubble" role="dialog" aria-live="polite">
   <div class="tour-bubble-head">
-    <span class="tour-step-tag" id="tourStepTag">Étape 1 / 4</span>
+    <span class="tour-step-tag" id="tourStepTag">Étape 1 / 5</span>
     <button type="button" class="tour-close" id="tourClose" title="Fermer le tuto">✕</button>
   </div>
   <div class="tour-bubble-msg" id="tourBubbleMsg"></div>
+  <button type="button" class="tour-next-btn" id="tourNextBtn" style="display:none;">C'est bon, passer à l'export →</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1106,6 +1128,7 @@
   const tourStepTag = document.getElementById('tourStepTag');
   const tourBubbleMsg = document.getElementById('tourBubbleMsg');
   const tourClose = document.getElementById('tourClose');
+  const tourNextBtn = document.getElementById('tourNextBtn');
   const btnPrint = document.getElementById('btnPrint');
   const bannerPrintImg = document.getElementById('bannerPrintImg');
 
@@ -1965,12 +1988,13 @@
     if (step === 1) return themeInput;
     if (step === 2) return btnCopyPrompt;
     if (step === 3) return btnPick;
-    if (step === 4) return btnExport;
+    if (step === 4) return listCard;
+    if (step === 5) return btnExport;
     return null;
   }
 
   function clearTourHighlights() {
-    [themeInput, btnCopyPrompt, btnCopyPromptFull, btnPick, btnExport].forEach(el => el.classList.remove('tour-blink'));
+    [themeInput, btnCopyPrompt, btnCopyPromptFull, btnPick, listCard, btnExport].forEach(el => el.classList.remove('tour-blink'));
   }
 
   function positionTourBubble() {
@@ -2020,17 +2044,22 @@
     btnTuto.textContent = '✕ Fermer le tuto';
 
     const target = getTourTarget(step);
+    tourNextBtn.style.display = 'none';
     if (step === 1) {
-      tourStepTag.textContent = 'Étape 1 / 4';
+      tourStepTag.textContent = 'Étape 1 / 5';
       tourBubbleMsg.textContent = 'Saisis d\'abord le thème de ta bannière ici.';
     } else if (step === 2) {
-      tourStepTag.textContent = 'Étape 2 / 4';
-      tourBubbleMsg.textContent = 'Copie le texte et génère tes 3 images avec n\'importe quelle IA.';
+      tourStepTag.textContent = 'Étape 2 / 5';
+      tourBubbleMsg.textContent = 'Copie le texte (éco d\'encre ou sans éco d\'encre) et génère tes 3 images avec n\'importe quelle IA.';
     } else if (step === 3) {
-      tourStepTag.textContent = 'Étape 3 / 4';
+      tourStepTag.textContent = 'Étape 3 / 5';
       tourBubbleMsg.textContent = 'Maintenant, dépose tes 3 images ici.';
     } else if (step === 4) {
-      tourStepTag.textContent = 'Étape 4 / 4';
+      tourStepTag.textContent = 'Étape 4 / 5';
+      tourBubbleMsg.textContent = 'Si vos images ne sont pas dans le bon ordre, vous pouvez les déplacer de gauche à droite avec la souris dans l\'onglet « Ordre des images ».';
+      tourNextBtn.style.display = 'block';
+    } else if (step === 5) {
+      tourStepTag.textContent = 'Étape 5 / 5';
       tourBubbleMsg.textContent = 'Ton fichier est terminé ! Exporte ton PDF.';
     }
 
@@ -2086,8 +2115,14 @@
   btnCopyPrompt.addEventListener('click', () => copyAiPrompt(true));
   btnCopyPromptFull.addEventListener('click', () => copyAiPrompt(false));
 
-  btnExport.addEventListener('click', () => {
+  tourNextBtn.addEventListener('click', () => {
     if (tourStep === 4) {
+      setTourStep(5);
+    }
+  });
+
+  btnExport.addEventListener('click', () => {
+    if (tourStep === 5) {
       setTourStep(0);
     }
   });
