@@ -611,29 +611,26 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <input type="text" id="inputSearchReadyDocs" placeholder="🔍 Rechercher..." class="text-xs border rounded-lg px-3 py-1.5 w-40">
-                    <button type="button" id="btnCreateNewRootFolder" class="text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg shadow-sm">📁+ Dossier</button>
-                    <button type="button" id="btnCreateNewChildSubFolder" class="text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white px-2.5 py-1.5 rounded-lg shadow-sm">📂+ Sous-dossier</button>
-                    <button type="button" id="btnRenameCurrentFolder" class="hidden text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg shadow-sm">✏️ Renommer</button>
-                    <button type="button" id="btnDeleteCurrentFolder" class="hidden text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg shadow-sm">🗑️ Suppr.</button>
-                    <label class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg cursor-pointer shadow-sm">
+                    <input type="text" id="inputSearchReadyDocs" placeholder="🔍 Rechercher..." class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 w-44 focus:border-indigo-500 focus:outline-none">
+                    <button type="button" id="btnCreateNewRootFolder" class="text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg shadow-sm transition">📁+ Dossier</button>
+                    <button type="button" id="btnRenameCurrentFolder" class="hidden text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg shadow-sm transition">✏️ Renommer</button>
+                    <button type="button" id="btnDeleteCurrentFolder" class="hidden text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg shadow-sm transition">🗑️ Suppr.</button>
+                    <label class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg cursor-pointer shadow-sm transition">
                         ☁️ Déposer ici
                         <input type="file" id="inputUploadReadyDocs" accept=".pdf,.svg,.png,.jpg,.jpeg,.webp,.bmp,.gif,image/*,application/pdf,image/svg+xml" multiple class="hidden">
                     </label>
                     <button type="button" id="btnCloseReadyDocsModal" class="text-gray-500 hover:text-red-600 font-bold text-lg px-2.5 py-1">✕</button>
                 </div>
             </div>
-            <div class="px-5 py-2.5 bg-indigo-50/70 border-b space-y-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] font-extrabold uppercase text-indigo-900 mr-1">📁 Dossiers :</span>
-                    <div id="libraryRootFoldersBar" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="px-5 py-3 bg-slate-50 border-b space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-600 mr-1">📁 Dossiers :</span>
+                    <div id="libraryRootFoldersBar" class="flex flex-wrap items-center gap-2"></div>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-indigo-100">
-                    <span class="text-[11px] font-bold text-indigo-700">↳ Actif :</span>
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
+                    <button type="button" id="btnLibraryBackParent" class="hidden text-[11px] font-extrabold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg shadow-sm transition">⬅ Retour</button>
+                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Emplacement :</span>
                     <div id="libraryBreadcrumbBar" class="flex flex-wrap items-center gap-1 text-xs font-extrabold text-indigo-900"></div>
-                    <span class="text-gray-300 mx-1">|</span>
-                    <span class="text-[11px] font-bold text-amber-800">📂 Sous-dossiers :</span>
-                    <div id="libraryChildSubFoldersBar" class="flex flex-wrap items-center gap-1.5"></div>
                 </div>
             </div>
             <div id="bannersTraceuseHintBar" class="hidden px-5 py-2.5 bg-rose-50 border-b border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-900">
@@ -684,10 +681,7 @@
                     <label class="block text-[11px] font-semibold text-gray-500 mb-1">Ou nouveau chemin :</label>
                     <input type="text" id="inputMoveCustomSubFolder" placeholder="ex: Fêtes/Pâques" class="w-full p-2 border rounded-lg text-xs">
                 </div>
-                <div>
-                    <label class="block text-xs font-extrabold text-red-700 uppercase mb-1">🔒 Mot de passe :</label>
-                    <input type="password" id="inputMovePasscode" autocomplete="off" class="w-full p-2 border-2 border-red-200 rounded-lg text-xs font-bold">
-                </div>
+
             </div>
             <div class="flex justify-end gap-2 pt-2 border-t">
                 <button type="button" id="btnCancelMoveRename" class="text-xs font-bold bg-gray-200 px-4 py-2 rounded-lg">Annuler</button>
@@ -1818,8 +1812,6 @@
 
         $('btnConfirmMoveRename').onclick = async function() {
             if (!pendingMoveRenameDoc) return;
-            const code = ($('inputMovePasscode').value || '').trim();
-            if (code.toLowerCase() !== REQUIRED_DELETE_CODE.toLowerCase()) return alert("❌ Mot de passe incorrect !");
             const newLabel = $('inputMoveRenameLabel').value.trim() || pendingMoveRenameDoc.name;
             const newTab = $('selectMoveTargetTab').value;
             const custom = $('inputMoveCustomSubFolder').value.trim();
@@ -1941,34 +1933,26 @@
                 });
             }
 
-            const childBar = $('libraryChildSubFoldersBar'); childBar.innerHTML = '';
-            const children = getDirectSubFoldersOf(activeLibrarySubFolder, all);
-            if (!children.length) {
-                childBar.innerHTML = `<span class="text-[11px] text-gray-400 italic">Aucun sous-dossier</span>`;
-            } else {
-                children.forEach(cPath => {
-                    const cName = cPath.split('/').pop(), w = document.createElement('div');
-                    w.className = 'inline-flex items-center rounded-lg border border-amber-300 bg-amber-50 text-amber-900 overflow-hidden shadow-sm';
-                    w.innerHTML = `<button type="button" class="btn-open text-xs font-extrabold px-2.5 py-0.5">📂 ${cName}</button><button type="button" class="btn-ed text-[10px] px-1.5 py-0.5 border-l border-amber-200 hover:bg-blue-600 hover:text-white">✏️</button><button type="button" class="btn-dl text-[10px] font-black px-1.5 py-0.5 border-l border-amber-200 hover:bg-red-600 hover:text-white">✕</button>`;
-                    w.querySelector('.btn-open').onclick = () => { activeLibrarySubFolder = cPath; renderLibraryFoldersHierarchy(); renderReadyDocsGrid($('inputSearchReadyDocs').value); };
-                    w.querySelector('.btn-ed').onclick = e => { e.stopPropagation(); renameOrMoveFolderWithPassword(activeLibraryTab, cPath); };
-                    w.querySelector('.btn-dl').onclick = e => { e.stopPropagation(); deleteFolderAndSubfoldersWithPassword(activeLibraryTab, cPath); };
-                    childBar.appendChild(w);
-                });
+            const backBtn = $('btnLibraryBackParent');
+            if (backBtn) {
+                backBtn.classList.toggle('hidden', activeLibrarySubFolder === 'Général');
+                backBtn.onclick = () => {
+                    if (activeLibrarySubFolder === 'Général') return;
+                    const parts = activeLibrarySubFolder.split('/');
+                    parts.pop();
+                    activeLibrarySubFolder = parts.length ? parts.join('/') : 'Général';
+                    renderLibraryFoldersHierarchy();
+                    renderReadyDocsGrid($('inputSearchReadyDocs').value);
+                };
             }
             $('btnDeleteCurrentFolder').classList.toggle('hidden', activeLibrarySubFolder === 'Général');
             $('btnRenameCurrentFolder').classList.toggle('hidden', activeLibrarySubFolder === 'Général');
         }
 
         $('btnCreateNewRootFolder').onclick = async () => {
-            const n = prompt(`📁 Nom du dossier dans "Général" :`); if (!n?.trim()) return;
-            activeLibrarySubFolder = normalizeFolderPath(n.replace(/\//g, '-'));
-            await createSubFolderOnR2(activeLibraryTab, activeLibrarySubFolder);
-        };
-        $('btnCreateNewChildSubFolder').onclick = async () => {
-            const n = prompt(`📂 Nom du sous-dossier dans "${activeLibrarySubFolder}" :`); if (!n?.trim()) return;
+            const n = prompt(`📁 Nom du nouveau dossier dans "${activeLibrarySubFolder}" :`); if (!n?.trim()) return;
             const c = n.trim().replace(/\//g, '-');
-            activeLibrarySubFolder = activeLibrarySubFolder === 'Général' ? c : `${activeLibrarySubFolder}/${c}`;
+            activeLibrarySubFolder = activeLibrarySubFolder === 'Général' ? normalizeFolderPath(c) : normalizeFolderPath(`${activeLibrarySubFolder}/${c}`);
             await createSubFolderOnR2(activeLibraryTab, activeLibrarySubFolder);
         };
         $('btnRenameCurrentFolder').onclick = () => renameOrMoveFolderWithPassword(activeLibraryTab, activeLibrarySubFolder);
@@ -2052,12 +2036,23 @@
 
             dirs.forEach(path => {
                 const name = path.split('/').pop();
-                const count = source.filter(d => { const s = normalizeFolderPath(d.subFolder); return s === path || s.startsWith(path + '/'); }).length;
+                const folderDocs = source.filter(d => { const s = normalizeFolderPath(d.subFolder); return s === path || s.startsWith(path + '/'); });
+                const count = folderDocs.length;
+                const previewImgs = folderDocs.filter(d => d.previewDataUrl).slice(0, 4);
+                let previewHtml = '';
+                if (previewImgs.length === 0) {
+                    previewHtml = `<div class="w-full h-40 bg-white/90 rounded-lg flex flex-col items-center justify-center border border-amber-200"><span class="text-5xl mb-1">📂</span><span class="text-[11px] font-bold text-amber-800">Dossier vide</span></div>`;
+                } else if (previewImgs.length === 1) {
+                    previewHtml = `<div class="relative w-full h-40 bg-white rounded-lg overflow-hidden border border-amber-200 flex items-center justify-center p-1"><img src="${previewImgs[0].previewDataUrl}" class="max-w-full max-h-full object-contain rounded"><span class="absolute bottom-1.5 right-1.5 text-[10px] font-extrabold bg-amber-600/90 text-white px-2 py-0.5 rounded-full shadow">${count} fichier</span></div>`;
+                } else {
+                    const cells = previewImgs.map(d => `<div class="bg-gray-50 rounded overflow-hidden flex items-center justify-center border border-gray-100"><img src="${d.previewDataUrl}" class="w-full h-full object-cover"></div>`).join('');
+                    previewHtml = `<div class="relative w-full h-40 bg-white rounded-lg overflow-hidden border border-amber-200 p-1.5 grid grid-cols-2 grid-rows-2 gap-1">${cells}<span class="absolute bottom-1.5 right-1.5 text-[10px] font-extrabold bg-amber-600/95 text-white px-2 py-0.5 rounded-full shadow">${count} fichiers</span></div>`;
+                }
                 const card = document.createElement('div');
-                card.className = 'relative bg-amber-50/80 border-2 border-amber-300 hover:border-amber-600 rounded-xl p-3 flex flex-col justify-between gap-2 shadow-sm cursor-pointer';
+                card.className = 'relative bg-amber-50/75 border-2 border-amber-300 hover:border-amber-600 hover:shadow-md rounded-xl p-2.5 flex flex-col justify-between gap-2 shadow-sm cursor-pointer transition';
                 card.innerHTML = `
-                    <div class="flex justify-between items-center"><span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-500 text-white">DOSSIER</span><div class="flex gap-1"><button type="button" class="btn-ed text-xs px-1 hover:text-blue-600">✏️</button><button type="button" class="btn-dl text-xs px-1 hover:text-red-600">✕</button></div></div>
-                    <div class="w-full h-36 bg-white/80 rounded-lg flex flex-col items-center justify-center border border-amber-200"><span class="text-5xl mb-1">📂</span><span class="text-[11px] font-bold text-amber-800">${count} fichier(s)</span></div>
+                    <div class="flex justify-between items-center"><span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-500 text-white">📁 DOSSIER</span><div class="flex gap-1"><button type="button" class="btn-ed text-xs px-1 hover:text-blue-600">✏️</button><button type="button" class="btn-dl text-xs px-1 hover:text-red-600">✕</button></div></div>
+                    ${previewHtml}
                     <p class="text-xs font-extrabold text-amber-950 truncate text-center">${name}</p>`;
                 card.onclick = e => {
                     if (e.target.closest('.btn-ed')) { e.stopPropagation(); return renameOrMoveFolderWithPassword(activeLibraryTab, path); }
@@ -2097,7 +2092,7 @@
                     <div class="w-full h-40 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100 p-1"><img src="${doc.previewDataUrl}" class="max-w-full max-h-full object-contain"></div>
                     <div class="space-y-1.5"><p class="text-xs font-extrabold text-gray-800 truncate text-center">${doc.name}</p><div class="flex gap-1.5"><button type="button" class="btn-pr flex-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 text-[11px] font-bold py-1 rounded">🖨️ Imprimer</button><button type="button" class="btn-dw flex-1 bg-indigo-50 hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 text-[11px] font-bold py-1 rounded">⬇️ PDF</button></div></div>`;
                 card.onclick = e => {
-                    if (e.target.closest('.btn-mv')) { e.stopPropagation(); pendingMoveRenameDoc = doc; $('inputMoveRenameLabel').value = doc.name || ''; const t = doc.folder === 'ready_generated' ? 'ready_generated' : (doc.folder === 'ready_banners' ? 'ready_banners' : 'ready_deposited'); $('selectMoveTargetTab').value = t; populateMoveTargetSubFolders(t, normalizeFolderPath(doc.subFolder)); $('inputMoveCustomSubFolder').value = ''; $('inputMovePasscode').value = ''; return $('moveRenameFileModal').classList.remove('hidden'); }
+                    if (e.target.closest('.btn-mv')) { e.stopPropagation(); pendingMoveRenameDoc = doc; $('inputMoveRenameLabel').value = doc.name || ''; const t = doc.folder === 'ready_generated' ? 'ready_generated' : (doc.folder === 'ready_banners' ? 'ready_banners' : 'ready_deposited'); $('selectMoveTargetTab').value = t; populateMoveTargetSubFolders(t, normalizeFolderPath(doc.subFolder)); $('inputMoveCustomSubFolder').value = ''; return $('moveRenameFileModal').classList.remove('hidden'); }
                     if (e.target.closest('.btn-dl')) { e.stopPropagation(); return deleteSharedOrLocalItemWithPassword(doc, READY_DOCS_STORE, doc.name); }
                     if (e.target.closest('.btn-pr')) { e.stopPropagation(); return printReadyDocument(doc); }
                     if (e.target.closest('.btn-dw')) { e.stopPropagation(); return downloadReadyDocument(doc); }
