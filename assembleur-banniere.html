@@ -1854,6 +1854,196 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
 
+  // ============================================================================
+  // SYNCHRONISATION CLOUDFLARE R2 -> BIBLIOTHEQUE "BANNIERES TRACEUSE 6M"
+  // ============================================================================
+  const R2_API_ENDPOINT = '/api';
+  const MAX_PDF_BYTES = 6 * 1024 * 1024; // Limite sûre (6 Mo) pour envoi JSON Base64 vers Cloudflare Pages / R2
+
+  function getBannerAccountInfo() {
+    const params = new URLSearchParams(window.location.search);
+    let fullName = (params.get('fullName') || '').trim();
+    let storeCode = (params.get('storeCode') || '').trim();
+    if (!fullName || !storeCode) {
+      try {
+        const u = JSON.parse(sessionStorage.getItem('superu_current_user') || localStorage.getItem('superu_current_user') || 'null');
+        if (!fullName && u && u.fullName) fullName = String(u.fullName).trim();
+        if (!storeCode && u && u.storeCode) storeCode = String(u.storeCode).trim();
+      } catch (_) {}
+    }
+    if (!storeCode) {
+      try { storeCode = (localStorage.getItem('superu_last_store_code') || '').trim(); } catch (_) {}
+    }
+    return { fullName, storeCode };
+  }
+
+  let currentAccount = getBannerAccountInfo();
+
+  window.addEventListener('message', ev => {
+    if (ev && ev.data && ev.data.type === 'SUPERU_SET_ACCOUNT' && ev.data.user) {
+      currentAccount = {
+        fullName: String(ev.data.user.fullName || currentAccount.fullName || '').trim(),
+        storeCode: String(ev.data.user.storeCode || currentAccount.storeCode || '').trim(),
+      };
+    }
+  });
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Impossible de lire le PDF pour l\'envoi R2'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function buildBannerThumbnailDataUrl(spec, layout) {
+    const thumbW = 1400;
+    const thumbH = Math.max(1, Math.round(thumbW * (spec.heightMm / spec.widthMm)));
+    const canvas = document.createElement('canvas');
+    canvas.width = thumbW;
+    canvas.height = thumbH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = BG_HEX;
+    ctx.fillRect(0, 0, thumbW, thumbH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const loadedCache = new Map();
+    for (const p of layout.placements) {
+      let img = loadedCache.get(p.item.url);
+      if (!img) {
+        img = await loadImageFromUrl(p.item.url);
+        loadedCache.set(p.item.url, img);
+      }
+      const sx = (p.slotXMm / spec.widthMm) * thumbW;
+      const sw = (p.slotWMm / spec.widthMm) * thumbW;
+      const dx = (p.drawXMm / spec.widthMm) * thumbW;
+      const dy = (p.drawYMm / spec.heightMm) * thumbH;
+      const dw = (p.drawWMm / spec.widthMm) * thumbW;
+      const dh = (p.drawHMm / spec.heightMm) * thumbH;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sx, 0, sw, thumbH);
+      ctx.clip();
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+    }
+    const webp = canvas.toDataURL('image/webp', 0.80);
+    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.82);
+  }
+
+  function slugifyBannerUser(name) {
+    return String(name || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function buildStandardBannerNaming(spec) {
+    currentAccount = getBannerAccountInfo();
+    const userSlug = slugifyBannerUser(currentAccount.fullName);
+    const storeCode = String(currentAccount.storeCode || '').replace(/[^0-9a-zA-Z]+/g, '').trim();
+    const resStr = `${Math.round(spec.heightMm)}x${Math.round(spec.widthMm)}`;
+    const parts = [`Banniere_SuperU_${resStr}`];
+    if (userSlug) parts.push(userSlug);
+    if (storeCode) parts.push(storeCode);
+    const stampedBase = parts.join('_');
+    const label = storeCode ? `${stampedBase} [${storeCode}]` : stampedBase;
+    const fileName = `${stampedBase}.pdf`;
+    return { stampedBase, label, fileName };
+  }
+
+  async function rasterizeToJpegBytesWithCap(item, svgHeightPx, quality, maxDimCap) {
+    const cap = Math.min(MAX_CANVAS_DIM, maxDimCap || MAX_CANVAS_DIM);
+    let targetW, targetH;
+    if (item.isSvg) {
+      targetH = svgHeightPx;
+      targetW = Math.round(targetH * (item.width / item.height));
+      if (targetW > cap) {
+        const s = cap / targetW;
+        targetW = cap;
+        targetH = Math.max(1, Math.round(targetH * s));
+      }
+    } else {
+      targetW = Math.round(item.width);
+      targetH = Math.round(item.height);
+      const maxDim = Math.max(targetW, targetH);
+      if (maxDim > cap) {
+        const s = cap / maxDim;
+        targetW = Math.max(1, Math.round(targetW * s));
+        targetH = Math.max(1, Math.round(targetH * s));
+      }
+    }
+
+    const img = await loadImageFromUrl(item.url);
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = BG_HEX;
+    ctx.fillRect(0, 0, targetW, targetH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Échec conversion JPEG'))), 'image/jpeg', quality);
+    });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    return { bytes, width: targetW, height: targetH };
+  }
+
+  async function uploadBannerPdfToR2(pdfBlob, naming, spec, layout) {
+    const { label, fileName } = naming;
+
+    const [pdfDataUrl, previewDataUrl] = await Promise.all([
+      blobToDataUrl(pdfBlob),
+      buildBannerThumbnailDataUrl(spec, layout),
+    ]);
+
+    const res = await fetch(R2_API_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        folder: 'ready_banners',
+        subFolder: 'Général',
+        label,
+        fileName,
+        fileType: 'PDF',
+        dataUrl: pdfDataUrl,
+        previewDataUrl,
+      }),
+    });
+
+    const rawTxt = await res.text();
+    let json = null;
+    try { json = JSON.parse(rawTxt); } catch (_) {}
+
+    if (!res.ok || !json || !json.ok) {
+      const reason = (json && json.error)
+        ? json.error
+        : `HTTP ${res.status}${res.status === 413 ? ' (PDF trop volumineux pour la requête)' : ''}`;
+      throw new Error(reason);
+    }
+
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'SUPERU_BANNER_UPLOADED', file: json.file }, '*');
+      }
+    } catch (_) {}
+    try {
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({ type: 'SUPERU_BANNER_UPLOADED', file: json.file }, '*');
+      }
+    } catch (_) {}
+
+    return json.file;
+  }
+
   async function handleExport() {
     if (!items.length) return;
     const spec = getPdfSpec();
@@ -1875,23 +2065,41 @@
         }
       }
 
-      const uniqueImagesMap = new Map();
-      for (let i = 0; i < uniqueItems.length; i++) {
-        const it = uniqueItems[i];
-        progressText.textContent = `Traitement image ${i + 1} / ${uniqueItems.length} (${it.name})…`;
-        const jpgData = await rasterizeToJpegBytes(it, svgHeightPx);
-        uniqueImagesMap.set(it.url, jpgData);
-        progressFill.style.width = Math.round(((i + 1) / uniqueItems.length) * 85) + '%';
-        await new Promise(r => setTimeout(r, 10));
+      const compressionPasses = [
+        { quality: JPEG_QUALITY, maxDim: 4096 },
+        { quality: 0.85, maxDim: 3636 },
+        { quality: 0.75, maxDim: 3200 },
+        { quality: 0.65, maxDim: 2600 },
+        { quality: 0.55, maxDim: 2200 },
+      ];
+
+      let pdfBlob = null;
+      for (let passIdx = 0; passIdx < compressionPasses.length; passIdx++) {
+        const pass = compressionPasses[passIdx];
+        const uniqueImagesMap = new Map();
+        for (let i = 0; i < uniqueItems.length; i++) {
+          const it = uniqueItems[i];
+          progressText.textContent = passIdx === 0
+            ? `Traitement image ${i + 1} / ${uniqueItems.length} (${it.name})…`
+            : `Optimisation taille < 6 Mo (passe ${passIdx + 1}) : image ${i + 1} / ${uniqueItems.length}…`;
+          const jpgData = await rasterizeToJpegBytesWithCap(it, svgHeightPx, pass.quality, pass.maxDim);
+          uniqueImagesMap.set(it.url, jpgData);
+          if (passIdx === 0) {
+            progressFill.style.width = Math.round(((i + 1) / uniqueItems.length) * 65) + '%';
+          }
+          await new Promise(r => setTimeout(r, 10));
+        }
+
+        progressText.textContent = 'Assemblage du PDF 1.6…';
+        progressFill.style.width = '80%';
+        await new Promise(r => setTimeout(r, 15));
+
+        pdfBlob = buildPdf16Bytes(spec, layout, uniqueImagesMap);
+        if (pdfBlob.size <= MAX_PDF_BYTES) break;
       }
 
-      progressText.textContent = 'Assemblage du PDF 1.6…';
-      progressFill.style.width = '95%';
-      await new Promise(r => setTimeout(r, 15));
-
-      const pdfBlob = buildPdf16Bytes(spec, layout, uniqueImagesMap);
-      let fileName = (outNameInput.value || 'Banniere_594x6000.pdf').trim();
-      if (!fileName.toLowerCase().endsWith('.pdf')) fileName += '.pdf';
+      const naming = buildStandardBannerNaming(spec);
+      const fileName = naming.fileName;
 
       const dlUrl = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
@@ -1902,10 +2110,22 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(dlUrl), 10000);
 
-      progressFill.style.width = '100%';
       const sizeMb = (pdfBlob.size / (1024 * 1024)).toFixed(2).replace('.', ',');
-      progressText.textContent = `Terminé ! ${fileName} (${sizeMb} Mo)`;
-      showToast(`PDF généré : ${fileName} (${sizeMb} Mo)`);
+
+      progressText.textContent = '☁️ Enregistrement dans la bibliothèque R2 (Bannières Traceuse 6m)…';
+      progressFill.style.width = '90%';
+
+      try {
+        await uploadBannerPdfToR2(pdfBlob, naming, spec, layout);
+        progressFill.style.width = '100%';
+        progressText.textContent = `✅ Terminé ! ${naming.label} (${sizeMb} Mo) enregistré sur R2.`;
+        showToast(`PDF généré & enregistré : ${naming.label} (${sizeMb} Mo)`);
+      } catch (r2Err) {
+        console.error('Erreur envoi R2 :', r2Err);
+        progressFill.style.width = '100%';
+        progressText.textContent = `⚠️ PDF téléchargé (${sizeMb} Mo), mais échec R2 : ${r2Err.message}`;
+        showToast(`PDF téléchargé, mais échec sauvegarde R2 : ${r2Err.message}`);
+      }
     } catch (err) {
       console.error(err);
       progressText.textContent = `Erreur : ${err.message}`;
